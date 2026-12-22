@@ -1,0 +1,47 @@
+# 外部ツールの初期化
+
+# conda（研究用の環境。miniconda を入れた Mac だけで読む）
+# 当面残す。研究用リポジトリでは Python の仮想環境としてしか使っておらず uv で置き換えられるので、やめるかは今後検討
+if [[ -x "$HOME/miniconda3/bin/conda" ]]; then
+  __conda_setup="$("$HOME/miniconda3/bin/conda" 'shell.zsh' 'hook' 2>/dev/null)"
+  if [[ $? -eq 0 ]]; then
+    eval "$__conda_setup"
+  elif [[ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]]; then
+    . "$HOME/miniconda3/etc/profile.d/conda.sh"
+  else
+    export PATH="$HOME/miniconda3/bin:$PATH"
+  fi
+  unset __conda_setup
+fi
+
+# zoxide: cd でも z でも履歴から賢く移動する（実在するパス・cd - ・cd -2 などは普通の cd と同じ動き）
+if command -v zoxide >/dev/null 2>&1; then
+  eval "$(zoxide init zsh --cmd cd)"
+  alias z=cd zi=cdi
+fi
+
+# pnpm でグローバルに入れたコマンド
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+# herdr: タブの名前を「[番号] プロジェクト名」にする。
+# 番号は並び順（⌘1〜⌘9 で移るときの番号）。プロジェクト名は git のリポジトリ名（git の外ならフォルダ名、ホームなら ~）。
+# フォルダを移ったとき（chpwd）に、このタブの名前を今のプロジェクト名にする。書き換えるのは、名前が番号のままか、
+# このシェルが前に付けた名前のときだけ。手で付けた名前（Ctrl+Q → Shift+T）や、同じタブの別のペインが付けた名前は残す。
+# タブを閉じた・動かした・名前を変えたときの番号の付け直しは、herdr のプラグイン（plugins/tab-numbers）がその場で行う。
+# 中身は同じ sync.zsh（herdr tab list / rename、1 回数 ms）。
+if [[ -n $HERDR_TAB_ID ]] && (( $+commands[herdr] )) && [[ -r ~/.config/herdr/plugins/tab-numbers/sync.zsh ]]; then
+  typeset -g _herdr_tab_label=""
+  _herdr_tab_autoname() {
+    local root name
+    root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$PWD
+    if [[ $root == $HOME ]]; then name="~"; else name=${root:t}; fi
+    _herdr_tab_label=$(zsh -f ~/.config/herdr/plugins/tab-numbers/sync.zsh $HERDR_TAB_ID $name "$_herdr_tab_label")
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook chpwd _herdr_tab_autoname
+  _herdr_tab_autoname
+fi

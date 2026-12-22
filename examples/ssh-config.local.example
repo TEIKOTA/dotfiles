@@ -1,0 +1,25 @@
+# ~/.ssh/config.local の例（この Mac だけの設定。権限は 600 にする）
+
+# いつもつなぐ Mac（Tailscale 経由）
+Host myserver
+    HostName <Tailscale の IP>
+    User <ユーザー名>
+    IdentityFile ~/.ssh/<鍵>
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    UseKeychain yes
+    ServerAliveInterval 30
+    ServerAliveCountMax 4
+    ControlMaster auto
+    ControlPath ~/.ssh/cm-%r@%h:%p
+    ControlPersist 10m
+    # lopen: ssh 先で open foo.pdf と打つと、手元の Preview で開く通路（つないでいる間だけ。dotfiles の lopen パッケージ）
+    RemoteForward /tmp/lopen-%r.sock %d/.local/state/lopen/lopen.sock
+
+# 踏み台を通るサーバー
+Host *.<ドメイン>
+    ProxyJump myserver
+    User <ユーザー名>
+    IdentityFile ~/.ssh/<鍵>
+    Port <ポート>
+    IdentitiesOnly yes

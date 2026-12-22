@@ -1,0 +1,19 @@
+gui:
+  theme:
+    # フォーカス中: 明るい緑で目立たせる
+    activeBorderColor:
+      - "#00ff5f"
+      - bold
+    # 非フォーカス: 地味なグレー
+    inactiveBorderColor:
+      - "#6c7086"
+    optionsTextColor:
+      - "#6c7086"
+    selectedLineBgColor:
+      - "#2a3b2f"
+    inactiveViewSelectedLineBgColor:
+      - "#1e1e2e"
+    cherryPickedCommitFgColor:
+      - "#6c7086"
+    cherryPickedCommitBgColor:
+      - "#1e1e2e"

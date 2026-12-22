@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- lopen の受け取り役を、ログインしている間ずっと動かす（落ちたら launchd が立ち上げ直す）。
+     launchd は ~ を展開しないので、$HOME は zsh に展開させる。
+     読み込み: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dotfiles.lopen-receiver.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>dotfiles.lopen-receiver</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-fc</string>
+    <string>exec /usr/bin/python3 -I "$HOME/.local/libexec/lopen-receiver"</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardErrorPath</key>
+  <string>/tmp/lopen-receiver.log</string>
+</dict>
+</plist>

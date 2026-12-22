@@ -1,0 +1,5 @@
+# ~/.zshrc.local の例（この Mac だけの設定。gitignore 済み）
+# 共通の .zshrc の最後に読み込まれる
+
+# ssh 先の herdr につなぐ（ホストは ~/.ssh/config.local に書く）
+# alias lab='herdr --remote <ホスト>'

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 公開リポジトリなので、コミット前にステージした内容から秘密情報を探す。見つかればコミットを止める。
+set -euo pipefail
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks がありません。brew install gitleaks を実行してください" >&2
+  exit 1
+fi
+exec gitleaks git --staged --redact --no-banner --exit-code 1

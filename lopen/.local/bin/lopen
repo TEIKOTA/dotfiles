@@ -1,0 +1,91 @@
+#!/bin/zsh -f
+# ssh 先から、手元の Mac に頼む。ふだんは open・pbcopy の代わり（同じフォルダ）が使う。
+#   lopen FILE...       手元の Preview で開く（PDF と画像だけ）
+#   lopen -w FILE       開いたあとも見張り、書き換わるたびに送り直す（Preview が読み直す）。Ctrl+C で終わる
+#   lopen --url URL...  手元のブラウザで開く。localhost の URL は、手元から同じポートへつないでから開く
+#   lopen --copy        標準入力を手元のクリップボードに入れる
+#   lopen --check       手元への通路が使えるかだけ確かめる（使えれば終了コード 0）
+# 通路は ssh の RemoteForward が ssh 先に作る /tmp/lopen-<ユーザー名>.sock（~/.ssh/config.local の Host に書く）。
+emulate -L zsh
+setopt no_unset
+zmodload zsh/net/socket zsh/stat || exit 1
+
+sock=${LOPEN_SOCK:-/tmp/lopen-$USER.sock}
+
+json_str() { # JSON の文字列にする（\ と " を逃がす。制御文字を含む名前は扱わない）
+  local s=$1
+  [[ $s == *[[:cntrl:]]* ]] && { print -u2 "lopen: 名前に制御文字がある: ${(q)s}"; return 1 }
+  s=${s//\\/\\\\}; s=${s//\"/\\\"}
+  print -rn -- "\"$s\""
+}
+
+connect() { # 通路につなぎ、REPLY に fd を入れる
+  [[ -S $sock ]] && zsocket $sock 2>/dev/null && return 0
+  print -u2 "lopen: 手元への通路が無い（手元から lab / ssh でつないでいる間だけ使える）"
+  return 1
+}
+
+request() { # $1 = 見出しの JSON。中身は標準入力から。成功なら返事の "ok " の後ろを出す
+  local head=$1 fd reply
+  connect || return 1
+  fd=$REPLY
+  {
+    print -r -- $head >&$fd
+    cat >&$fd
+    read -r reply <&$fd || reply="error 返事が無い（手元の受け取り役が動いていない？）"
+  } always {
+    exec {fd}>&-
+  }
+  [[ $reply == ok* ]] && { print -r -- ${reply#ok }; return 0 }
+  print -u2 -r -- "lopen: ${reply#error }"; return 1
+}
+
+send_file() { # $1 = ファイル、$2 = 開くなら 1
+  local f=$1 open=$2 size
+  [[ -f $f ]] || { print -u2 "lopen: ファイルが無い: $f"; return 1 }
+  size=$(zstat -L +size -- "$f")
+  request "{\"v\":1,\"kind\":\"file\",\"host\":$(json_str ${HOST%%.*}),\"path\":$(json_str ${f:A}),\"size\":$size,\"open\":$( (( open )) && print true || print false)}" <"$f" >/dev/null || return 1
+  (( open )) && print -r -- "lopen: ${f:t} → 手元で開いた"
+  return 0
+}
+
+case ${1:-} in
+  --check)
+    connect 2>/dev/null || exit 1
+    exec {REPLY}>&-; exit 0 ;;
+  --url)
+    shift; (( $# )) || { print -u2 "使い方: lopen --url URL..."; exit 2 }
+    rc=0
+    for u in "$@"; do
+      bytes=$(print -rn -- $u | wc -c | tr -d ' ')
+      opened=$(print -rn -- $u | request "{\"v\":1,\"kind\":\"url\",\"size\":$bytes}") || { rc=1; continue }
+      print -r -- "lopen: 手元で開いた: $opened"
+    done
+    exit $rc ;;
+  --copy)
+    tmp=$(mktemp) || exit 1
+    trap 'rm -f $tmp' EXIT
+    cat >$tmp
+    request "{\"v\":1,\"kind\":\"copy\",\"size\":$(zstat -L +size -- $tmp)}" <$tmp >/dev/null ;;
+  -h|--help|'')
+    sed -n '2,8p' $0 | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+  -w)
+    shift; (( $# == 1 )) || { print -u2 "lopen -w はファイル 1 つだけ"; exit 2 }
+    f=$1
+    send_file $f 1 || exit 1
+    last=$(zstat -L +mtime -- "$f")+$(zstat -L +size -- "$f")
+    print -r -- "lopen: ${f:t} を見張っている（Ctrl+C で終わる）"
+    while sleep 1; do
+      [[ -f $f ]] || continue
+      now=$(zstat -L +mtime -- "$f")+$(zstat -L +size -- "$f")
+      [[ $now == $last ]] && continue
+      sleep 1 # 書き込みの途中で送らないよう、落ち着くのを待つ
+      now=$(zstat -L +mtime -- "$f")+$(zstat -L +size -- "$f")
+      send_file $f 0 && print -r -- "lopen: $(date +%H:%M:%S) 送り直した"
+      last=$now
+    done ;;
+  *)
+    rc=0
+    for f in "$@"; do send_file $f 1 || rc=1; done
+    exit $rc ;;
+esac

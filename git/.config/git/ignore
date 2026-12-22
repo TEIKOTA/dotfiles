@@ -1,0 +1,4 @@
+# Claude Code auto-compact 区切りマーカー(PreCompact hook が消費する)
+.compact-ok
+
+**/.claude/.cc-writes/

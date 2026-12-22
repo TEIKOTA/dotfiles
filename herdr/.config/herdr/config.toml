@@ -1,0 +1,131 @@
+# herdr の設定（AI エージェント向けの端末の作業場。タブ・分割・閉じても残る作業）
+# 手元（Ghostty）でもサーバー（ssh 先）でも同じキーで使う。既定の一覧は `herdr --default-config`。
+# 変えたら `herdr server reload-config`（または prefix+shift+r）で読み直す。
+# 方針（2026-12 の決定）: 公式の既定（vim 風の h/j/k/l など）を土台にし、変えるのはプレフィックスだけ。
+# よく使う操作は Ghostty の ⌘ キーからプレフィックスの操作を送る（ghostty/.config/ghostty/config の「herdr」の節）。
+
+# 最初の案内（通知の設定）を出さない
+onboarding = false
+
+[theme]
+# 端末（Ghostty）の明暗に合わせて切り替え、色は GitHub の配色（Primer）から選んで上書きする。
+# 「terminal」テーマのままだと端末の色から作った組み合わせになり、選択中の行やタブの文字が読みにくかった。
+# 色の使われ方（偽の端末で描かせて確かめた）:
+#   タブ（選択中）= 文字 panel_bg / 背景 accent、タブ（それ以外）= overlay0 / surface0
+#   選択中の行 = 名前 text・ブランチ名 mauve・印 overlay0 / 背景 active_row_bg
+#   見出し・new・menu = overlay0 / sidebar_bg、区切り線 = surface_dim
+# 文字と背景の組み合わせはすべて 4.5:1 以上（状態の色は 3:1 以上、区切り線は 1.3:1 以上）
+name = "terminal"
+auto_switch = true
+dark_name = "terminal"
+light_name = "terminal"
+
+[theme.custom.light]
+panel_bg = "#f6f8fa"       # Ghostty の背景と同じ
+sidebar_bg = "#eaeef2"
+active_row_bg = "#ddf4ff"
+selection_bg = "#b6e3ff"
+surface0 = "#dde3e9"
+surface1 = "#d1d9e0"
+surface_dim = "#c8d1da"
+overlay0 = "#59636e"
+overlay1 = "#59636e"
+text = "#1f2328"
+subtext0 = "#59636e"
+accent = "#0969da"
+mauve = "#6e40c9"          # GitHub の紫 #8250df では選択中の行で 4.43:1 と足りないので一段濃く
+green = "#1a7f37"
+yellow = "#9a6700"
+red = "#cf222e"
+blue = "#0969da"
+teal = "#1b7c83"
+peach = "#bc4c00"
+
+[theme.custom.dark]
+panel_bg = "#161b22"       # Ghostty の背景と同じ
+sidebar_bg = "#0d1117"
+active_row_bg = "#1c2a3a"
+selection_bg = "#264f78"
+surface0 = "#21262d"
+surface1 = "#30363d"
+surface_dim = "#3d444d"
+overlay0 = "#9198a1"
+overlay1 = "#9198a1"
+text = "#e6edf3"
+subtext0 = "#9198a1"
+accent = "#4493f8"
+mauve = "#ab7df8"
+green = "#3fb950"
+yellow = "#d29922"
+red = "#f85149"
+blue = "#4493f8"
+teal = "#39c5cf"
+peach = "#db6d28"
+
+[keys]
+# 既定の ctrl+b は、zsh と Claude Code の入力欄の「1 文字戻る」（emacs 風）、Claude Code の「実行中のコマンドを
+# 裏に回す」、Neovim の「1 画面戻る」とぶつかる。ctrl+q は zsh の「打ちかけの行をいったんしまう」と
+# Neovim の矩形選択の別キー（普段は ctrl+v）くらいで、どちらもめったに使わない
+prefix = "ctrl+q"
+# ワークスペース（サイドバーの spaces）は使わず、タブとペインだけで回す。作る・選ぶ・名前を変える・閉じるの
+# キーを外し、うっかり増やさないようにする（worktree を開くと新しいワークスペースになるので、それも外す）
+workspace_picker = ""
+new_workspace = ""
+rename_workspace = ""
+close_workspace = ""
+new_worktree = ""
+
+# ⌃Tab / ⌃⇧Tab / ⌃ を離す（Ghostty が prefix+a / prefix+shift+a / prefix+y を送る。離した合図は Karabiner）:
+# ⌃ を押している間は「使った順」をたどって移り、離したところで確定してそのタブを先頭へ動かす（plugins/tab-numbers の cycle.zsh）
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "dotfiles.tab-numbers.cycle"
+description = "next tab in recent order"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "dotfiles.tab-numbers.cycle_back"
+description = "previous tab in recent order"
+
+[[keys.command]]
+key = "prefix+y"
+type = "plugin_action"
+command = "dotfiles.tab-numbers.cycle_commit"
+description = "commit recent-order tab switch"
+
+# ⌘U（Ghostty が prefix+u を送る）: Claude の利用上限（5h と 7d）を画面の中央に出す。何かキーで閉じる
+[[keys.command]]
+key = "prefix+u"
+type = "plugin_action"
+command = "dotfiles.usage.show"
+description = "Claude usage limits"
+
+[ui]
+# 外の端末（Ghostty）のウィンドウ名。既定の「ホスト名: ワークスペース名」（Mac.local: ~）の代わりに、選んでいるタブ名と
+# 中のアプリが出す題名（Claude Code ならいま取り組んでいる作業の名前）を出す。Ghostty のタイトルバーは消しているので、
+# 見えるのは AltTab・Mission Control・ウィンドウメニュー。シェルだけのときは題名が空なので、区切りは記号でなく空白にする
+window_title = "{tab}  {terminal_title}"
+# 新しいタブの名前を尋ねない（⌘T ですぐ作る。名前は後から prefix+shift+t で付けられる）
+prompt_new_tab_name = false
+# サイドバーは最初から細い帯に畳む（状態の丸だけ残る）。⌘B（prefix+b）で開け閉めする
+sidebar_start_collapsed = true
+sidebar_collapsed_mode = "compact"
+# サイドバーを開いたときのエージェント欄は、ワークスペースごとではなく「手が要る順」（入力待ち → 作業中 → …）に並べる
+agent_panel_sort = "priority"
+
+# エージェント欄の 1 件の表示: 1 行目に状態とタブ名（「[2] dotfiles」）とエージェント名、2 行目にいまの作業内容
+# （Claude Code などが端末のタイトルに出す文字）。ワークスペースは 1 つしか使わないので出さない
+[ui.sidebar.agents]
+rows = [["state_icon", "tab", "agent"], ["terminal_title_stripped"]]
+
+
+[experimental]
+# 日本語入力のままプレフィックスを押しても、続くキー（v や c）が変換中の文字にならないよう、
+# プレフィックスの間だけ英字入力に切り替え、終わったら戻す
+switch_ascii_input_source_in_prefix = true
+# Claude Code などは自分でカーソルを描くので、日本語の変換候補の窓が入力位置からずれる。
+# エージェントのペインに限って、カーソルの位置を外の端末（Ghostty）に知らせる
+reveal_hidden_cursor_for_cjk_ime = true
+cjk_ime_agents = ["claude", "codex", "pi"]

@@ -1,0 +1,5 @@
+# ~/dotfiles/packages.local の例（このマシンに入れる stow パッケージ。gitignore 済み）
+# scripts/packages.sh の既定の一覧を上書きする。setup.sh・scripts/link.sh・scripts/doctor.sh がこれに従う
+
+# ssh でつなぐ先の Mac: 手元からつなぐ側なので、lopen の受け取り役は要らない。キーボードが違うので Karabiner も入れない
+PACKAGES="ghostty herdr lopen latex conda lazygit git ssh nvim zsh claude"

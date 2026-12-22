@@ -1,0 +1,123 @@
+# Ghostty は「窓 1 つ」に役割を絞り、タブ・分割・閉じても残る作業は herdr に任せる（2026-12 の決定）
+# 開いたらすぐ herdr に入る（前の作業に戻る）。herdr が無い Mac では普通の zsh
+# （ログインシェルを通すのは、Homebrew の /opt/homebrew/bin を PATH に入れるため）
+# 上から出すターミナル（quick terminal）はやめた: 起動時のコマンドがそちらにも効き、同じ herdr の作業につながってしまうため
+command = /bin/zsh -lc 'command -v herdr >/dev/null && exec herdr || exec zsh -l'
+
+# 配色（macOS の外観に合わせてダーク/ライトを自動で切り替え。nvim の github-nvim-theme と同じ背景にそろえる）
+# GitHub Default をもとに、背景を少し灰色に寄せ、弱い色を 4.5:1 以上に直したもの（themes/ にある。根拠は各ファイルの冒頭）
+# Kanagawa をやめた理由: ライト版（Lotus）は文字と背景の比が 6.2:1 で、目標の 7:1 を下回り、色も 12 色中 10 色が 4.5:1 未満だった
+theme = dark:github-dark-tuned,light:github-light-tuned
+
+# フォント: UDEV Gothic（JetBrains Mono と BIZ UDゴシックを合わせた等幅フォント。日本語が英数字のちょうど 2 文字幅）
+# 大きさは視角から決めた: 27 インチ 4K（LG 27US500-W、有効表示 597mm 幅）を「1920×1080 相当」で使うと
+# 1pt ≒ 0.311mm。目から 60〜70cm で、厚労省の推奨（英数字 20〜22 分角・日本語 25〜35 分角）に入るよう 18pt
+# （英数字の大文字は約 4.1mm で約 21.6 分角、日本語は約 4.9mm で約 26 分角。65cm のとき）
+# 最初はモニターが返す大きさ（31.5 インチ）で計算して 16pt にしていたが、実際の型番の仕様で計算し直した
+font-family = "UDEV Gothic"
+font-size = 18
+
+# 背景は透過させない（後ろが透けると実際のコントラストが下がり、場所ごとにまだらになる）
+background-opacity = 1
+
+# 行間を 10% 広げる（以前 ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty に書いていた設定を引き継いだ）
+adjust-cell-height = 10%
+
+# マウスで選んだ文字を、そのままクリップボードにコピーする
+copy-on-select = true
+# 選んでコピーするたびに「コピーしました」を出さない（選ぶだけでコピーするので、毎回出ると邪魔）
+app-notifications = no-clipboard-copy
+
+# 非アクティブな分割パネルを少し暗くする
+# どのパネルがアクティブかが一目でわかる
+unfocused-split-opacity = 0.85
+
+# コマンド完了通知（5秒以上かかったコマンドの完了時に通知）
+# Claude Codeの長時間タスクを待つときに必須
+notify-on-command-finish = unfocused
+notify-on-command-finish-after = 5s
+
+# ウィンドウを復元しない（起動すると 1 枚だけ開く）。タブ・分割・中身は herdr が残すので、Ghostty で復元する意味がない。
+# 復元すると、戻ったウィンドウが 1 枚ずつ同じ herdr につながり、同じ中身を映すウィンドウが知らないうちに増えていた
+window-save-state = never
+
+# シェル統合を有効にする（デフォルトで有効だが明示しておくと安心）
+# Cmd+Shift+↑/↓でプロンプト間をジャンプできるようになる
+shell-integration = detect
+
+# ssh 先に Ghostty の端末の定義（xterm-ghostty の terminfo）が無いと、Delete で空白が入る・行の編集が崩れる
+# ことがある。ssh するときに定義を自動で入れ、入れられなければ xterm-256color を名乗る
+# （シェル統合が ssh コマンドを包んで行う。入れる先は接続先の ~/.terminfo）
+shell-integration-features = ssh-env,ssh-terminfo
+
+# 余白を少し広げて上下左右に均等に配り、隣の行の背景色で塗る
+# nvim を開いたとき、余白も nvim と同じ色になる
+window-padding-x = 8
+window-padding-y = 4
+window-padding-balance = true
+window-padding-color = extend
+# タイトルバーを消して上の 1 行ぶん広くする。タブは herdr が出すので Ghostty のタイトルバーは使わない
+# （ウィンドウの位置と大きさは Rectangle で変える）
+macos-titlebar-style = hidden
+# Rectangle で大きさを変えたときの「120×40」のような表示を出さない
+resize-overlay = never
+
+# 入力中はマウスカーソルを隠す（動かせばまた出る）
+mouse-hide-while-typing = true
+
+# リガチャを切る（!= などを打った文字どおりに表示する）
+font-feature = -calt
+
+# カーソルを細い棒にする（形を自分で決めるアプリでは、そちらが優先される）
+cursor-style = bar
+
+# 左の Option を Alt として使う（シェルの単語移動や nvim の Alt キー用）
+# 右の Option は macOS の記号入力用に残す
+macos-option-as-alt = left
+
+# 端末ごとの追加（同じフォルダの config.local。無くてもエラーにしない。gitignore 済み）
+config-file = ?config.local
+
+# --- herdr を ⌘ キーで操作する --------------------------------------------------
+# ⌘ キーから herdr のプレフィックス（ctrl+q = \x11）に続けて操作のキーを送る（herdr/.config/herdr/config.toml）。
+# Ghostty 自体のタブ・分割の割り当てを上書きする。プレフィックスを変えたら \x11 もそろえて変える
+keybind = super+d=text:\x11v
+keybind = super+shift+d=text:\x11-
+keybind = super+alt+arrow_left=text:\x11h
+keybind = super+alt+arrow_down=text:\x11j
+keybind = super+alt+arrow_up=text:\x11k
+keybind = super+alt+arrow_right=text:\x11l
+keybind = super+]=text:\x11\t
+keybind = super+[=text:\x11\x1b[Z
+keybind = super+shift+enter=text:\x11z
+keybind = super+b=text:\x11b
+# ⌘U: Claude の利用上限（5h と 7d）を画面の中央に出す（herdr のプラグイン dotfiles.usage）
+keybind = super+u=text:\x11u
+keybind = super+w=text:\x11x
+keybind = super+t=text:\x11c
+keybind = super+shift+]=text:\x11n
+keybind = super+shift+[=text:\x11p
+# ⌃Tab / ⌃⇧Tab: ⌃ を押している間は「使った順」をたどってタブを移り、⌃ を離したら確定してそのタブを先頭へ動かす（herdr の
+# tab-numbers プラグイン）。離したことは端末では分からないので、Karabiner が Ghostty の中だけ ⌃ を離したときに ⌘⇧9 を送る。
+# タブは使った順に並ぶので、⌘1〜9 と ⌘⇧] ⌘⇧[ はその並びで移る
+keybind = ctrl+tab=text:\x11a
+keybind = ctrl+shift+tab=text:\x11A
+keybind = super+shift+9=text:\x11y
+keybind = super+1=text:\x111
+keybind = super+digit_1=text:\x111
+keybind = super+2=text:\x112
+keybind = super+digit_2=text:\x112
+keybind = super+3=text:\x113
+keybind = super+digit_3=text:\x113
+keybind = super+4=text:\x114
+keybind = super+digit_4=text:\x114
+keybind = super+5=text:\x115
+keybind = super+digit_5=text:\x115
+keybind = super+6=text:\x116
+keybind = super+digit_6=text:\x116
+keybind = super+7=text:\x117
+keybind = super+digit_7=text:\x117
+keybind = super+8=text:\x118
+keybind = super+digit_8=text:\x118
+keybind = super+9=text:\x119
+keybind = super+digit_9=text:\x119

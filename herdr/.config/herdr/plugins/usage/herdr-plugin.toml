@@ -1,0 +1,26 @@
+# Claude の利用上限（5 時間と 7 日）を、押したときだけ画面の中央に出すプラグイン。
+# ⌘U（Ghostty が herdr の prefix+u を送る）で開き、何かキーを押すと閉じる。
+# popup は開いている間すべてのキーを受け取るので、「同じキーでもう一度押して閉じる」はできない。
+# 値は ~/.claude/statusline.sh が残すもの。手元の分はファイル、登録済みの ssh 先（herdr machine）の分は
+# その先の herdr の workspace の値（$limits）から読み、いちばん新しく取れたものを出す（同じアカウントなので 1 つで足りる）。
+# 登録（マシンごとに 1 回）: herdr plugin link ~/.config/herdr/plugins/usage
+id = "dotfiles.usage"
+name = "Claude usage"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Show Claude 5h/7d usage limits in a popup"
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "show"
+title = "Show Claude usage limits"
+contexts = ["global"]
+command = ["zsh", "-f", "open.zsh"]
+
+[[panes]]
+id = "limits"
+title = "Claude usage"
+placement = "popup"
+width = 64
+height = 10
+command = ["zsh", "-f", "popup.zsh"]

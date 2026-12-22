@@ -1,0 +1,34 @@
+# 端末ごとの設定（共通ファイルから読み込む。テンプレートは *.local.example）
+*.local
+# ただしパッケージの中の ~/.local フォルダ（.local/bin など）は追跡する
+!/*/.local/
+Brewfile.local
+Brewfile.lock.json
+
+# 秘密情報になりうるもの（誤って stow パッケージに置かれても追跡しない）
+id_*
+!id_*.pub
+*.pem
+*.key
+known_hosts*
+hosts.yml
+auth.json
+credentials.json
+rclone.conf
+.env
+.env.*
+
+# claude パッケージは決めたものだけ追跡する（~/.claude には記録・メモリ・ログイン情報も書かれるため）
+/claude/.claude/*
+!/claude/.claude/CLAUDE.md
+!/claude/.claude/statusline.sh
+!/claude/.claude/RTK.md
+!/claude/.claude/hooks/
+!/claude/.claude/skills/
+
+# 生成物・バックアップ
+.DS_Store
+*.bak
+*.bak-*
+automatic_backups/
+.compact-ok

@@ -1,0 +1,685 @@
+{
+    "profiles": [
+        {
+            "complex_modifications": {
+                "rules": [
+                    {
+                        "description": "内蔵 JIS の記号入力を補正（仮想 ANSI、ABC・日本語ローマ字入力）",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "2", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "quote", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "6", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "7", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "7", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "quote"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "8", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "9", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "9", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "0", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "0", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "0"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "hyphen", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "equal_sign"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "equal_sign", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "6", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "equal_sign", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "grave_accent_and_tilde", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "open_bracket", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "2", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "open_bracket", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "grave_accent_and_tilde"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "close_bracket", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "open_bracket"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "close_bracket", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "open_bracket", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "backslash", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "close_bracket"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "backslash", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "close_bracket", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "semicolon", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "equal_sign", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "quote", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "semicolon", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "quote", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "8", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international3", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "y", "modifiers": ["option"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international3", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "backslash", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international3", "modifiers": {"optional": ["caps_lock"], "mandatory": ["option"]}},
+                                "to": [{"key_code": "backslash"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international3", "modifiers": {"optional": ["caps_lock"], "mandatory": ["option", "shift"]}},
+                                "to": [{"key_code": "backslash", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international1", "modifiers": {"optional": ["caps_lock"]}},
+                                "to": [{"key_code": "hyphen", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international1", "modifiers": {"optional": ["caps_lock"], "mandatory": ["shift"]}},
+                                "to": [{"key_code": "hyphen", "modifiers": ["shift"]}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international1", "modifiers": {"optional": ["caps_lock"], "mandatory": ["option"]}},
+                                "to": [{"key_code": "grave_accent_and_tilde"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"key_code": "international1", "modifiers": {"optional": ["caps_lock"], "mandatory": ["option", "shift"]}},
+                                "to": [{"key_code": "grave_accent_and_tilde"}],
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]},
+                                    {"type": "keyboard_type_if", "keyboard_types": ["ansi"]},
+                                    {"type": "input_source_if", "input_sources": [{"input_source_id": "^com\\.apple\\.keylayout\\.ABC$"}, {"input_source_id": "^com\\.apple\\.inputmethod\\.Kotoeri\\.RomajiTyping(\\..*)?$"}]}
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Brave の中だけ左 Ctrl（Caps Lock からの変換も含む）の押下を Cmd+Shift+8、解放を Cmd+Shift+9 で通知する",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.brave\\.Browser(\\.beta|\\.nightly)?$"
+                                        ]
+                                    },
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "8",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    },
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                },
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.brave\\.Browser(\\.beta|\\.nightly)?$"
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "8",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    },
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.brave\\.Browser(\\.beta|\\.nightly)?$"
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "8",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    },
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                },
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Ghostty の中だけ左 Ctrl（Caps Lock からの変換も含む）の解放を Cmd+Shift+9 で通知する（herdr の ⌃Tab で「使った順」をたどった後の確定）",
+                        "manipulators": [
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.mitchellh\\.ghostty$"
+                                        ]
+                                    },
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                },
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.mitchellh\\.ghostty$"
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "frontmost_application_if",
+                                        "bundle_identifiers": [
+                                            "^com\\.mitchellh\\.ghostty$"
+                                        ]
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_after_key_up": [
+                                    {
+                                        "key_code": "9",
+                                        "modifiers": [
+                                            "left_command",
+                                            "left_shift"
+                                        ]
+                                    }
+                                ],
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                },
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Caps Lock と内蔵左 Ctrl を、短押しで Escape・組み合わせで Control にする",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "key_code": "left_control",
+                                    "modifiers": {
+                                        "optional": [
+                                            "any"
+                                        ]
+                                    }
+                                },
+                                "parameters": {
+                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "left_control"
+                                    }
+                                ],
+                                "to_if_alone": [
+                                    {
+                                        "key_code": "escape"
+                                    }
+                                ],
+                                "type": "basic",
+                                "conditions": [
+                                    {
+                                        "type": "device_if",
+                                        "identifiers": [
+                                            {
+                                                "is_built_in_keyboard": true
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "from": {
+                                    "key_code": "caps_lock",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 1000 },
+                                "to": [{ "key_code": "left_control" }],
+                                "to_if_alone": [{ "key_code": "escape" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Brave の中だけ Ctrl+Tab → Ctrl+Q、Ctrl+Shift+Tab → Ctrl+Shift+Q（修飾キーは Ctrl のまま）",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.brave\\.Browser(\\.beta|\\.nightly)?$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "tab",
+                                    "modifiers": { "mandatory": ["control", "shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "q",
+                                        "modifiers": ["left_control", "left_shift"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.brave\\.Browser(\\.beta|\\.nightly)?$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "tab",
+                                    "modifiers": { "mandatory": ["control"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "q",
+                                        "modifiers": ["left_control"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "マウス（Logi M650）の進むボタン → Brave で ChatGPT の一時チャットを開く（Brave が起動していなければ起動、していれば今のウィンドウに新しいタブ）",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "identifiers": [
+                                            {
+                                                "product_id": 45098,
+                                                "vendor_id": 1133
+                                            }
+                                        ],
+                                        "type": "device_if"
+                                    }
+                                ],
+                                "from": {
+                                    "modifiers": { "optional": ["any"] },
+                                    "pointing_button": "button5"
+                                },
+                                "to": [{ "shell_command": "open -a 'Brave Browser' 'https://chatgpt.com/?temporary-chat=true'" }],
+                                "type": "basic"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "devices": [
+                {
+                    "identifiers": {
+                        "is_pointing_device": true,
+                        "product_id": 45098,
+                        "vendor_id": 1133
+                    },
+                    "ignore": false
+                }
+            ],
+            "name": "Default profile",
+            "selected": true,
+            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
+        }
+    ]
+}

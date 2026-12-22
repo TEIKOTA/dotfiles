@@ -1,0 +1,198 @@
+#!/usr/bin/python3 -I
+"""lopen の受け取り役（手元の Mac で launchd が常に動かしておく）。
+
+ssh 先の open・pbcopy・lopen が、ssh の RemoteForward で作った通路を通ってここに頼みに来る。
+1 接続で 1 件。1 行目が JSON の見出し、続けて size バイトの中身。返すのは "ok …\n" か "error <理由>\n"。
+
+  kind=file  {"kind":"file","host":"myserver","path":"/Users/me/x/fig.pdf","size":1234,"open":true}
+             ~/Library/Caches/lopen/<ホスト名>/<相手のフルパス> に保存し、Preview で開く。同じファイルは同じ場所に
+             上書きするので、開いたままの Preview は書き換わった内容を読み直す
+  kind=url   {"kind":"url","size":N} + URL。手元の既定のブラウザで開く。localhost の URL なら、届いた ssh の接続に
+             同じ番号のポート（ふさがっていれば空いている番号）を足してから開く
+  kind=copy  {"kind":"copy","size":N} + 文字。手元のクリップボードに入れる
+
+ssh 先の誰かがこの通路を使えても手元が操作されないよう、ファイルは PDF と画像だけ、URL は http/https だけを受け取り、
+保存先はキャッシュのフォルダの中だけに限る（.app や .command などは開かない）。手元から ssh 先へ渡すもの（手元の
+クリップボードを読むなど）は作らない。
+"""
+from __future__ import annotations  # macOS 標準の python3（3.9）でも str | None などを書けるように
+
+import json
+import os
+import re
+import socket
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
+
+STATE = Path.home() / ".local/state/lopen"
+SOCK = STATE / "lopen.sock"
+CACHE = Path.home() / "Library/Caches/lopen"
+ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".tif", ".tiff", ".bmp", ".webp", ".heic"}
+MAX_SIZE = 1 << 30  # 1 GiB
+MAX_TEXT = 16 << 20  # URL・クリップボードの文字は 16 MiB まで
+MAX_HEADER = 8192
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0"}
+SOL_LOCAL, LOCAL_PEERPID = 0, 0x002  # macOS: Unix ソケットの相手の pid
+
+# (ssh の制御ソケット, 相手のポート) → 手元のポート。足したポートは、その ssh の接続が切れると消える
+forwards: dict[tuple[str, int], int] = {}
+forwards_lock = threading.Lock()
+
+
+def destination(host: str, remote_path: str) -> Path:
+    host = re.sub(r"[^A-Za-z0-9._-]", "_", host or "remote").strip(".") or "remote"
+    parts = [p for p in remote_path.split("/") if p not in ("", ".")]
+    if not parts or ".." in parts or any("\0" in p for p in parts):
+        raise ValueError("パスが不正")
+    if Path(parts[-1]).suffix.lower() not in ALLOWED:
+        raise ValueError("PDF と画像しか開かない: " + parts[-1])
+    base = (CACHE / host).resolve()
+    dest = (base / Path(*parts)).resolve()
+    if base not in dest.parents:
+        raise ValueError("保存先がキャッシュの外")
+    return dest
+
+
+def peer_control_path(conn: socket.socket) -> str | None:
+    """通路を運んできた ssh の制御ソケット（ControlMaster の "ssh: <path> [mux]"）。無ければ None"""
+    try:
+        pid = conn.getsockopt(SOL_LOCAL, LOCAL_PEERPID)
+        args = subprocess.run(["/bin/ps", "-o", "args=", "-p", str(pid)],
+                              capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.fullmatch(r"ssh: (.+) \[mux\]", args)
+    return m.group(1) if m and os.path.exists(m.group(1)) else None
+
+
+def listening(port: int) -> bool:
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def free_port(preferred: int) -> int:
+    for port in (preferred, 0):
+        with socket.socket() as s:
+            try:
+                s.bind(("127.0.0.1", port))
+            except OSError:
+                continue
+            return s.getsockname()[1]
+    raise OSError("空いているポートが無い")
+
+
+def forward(control: str, rport: int) -> int:
+    """ssh の接続に -L <手元>:localhost:<rport> を足し、手元のポートを返す（足してあれば使い回す）"""
+    with forwards_lock:
+        lport = forwards.get((control, rport))
+        if lport and listening(lport):
+            return lport
+        lport = free_port(rport if rport >= 1024 else 0)
+        r = subprocess.run(["ssh", "-S", control, "-O", "forward", "-L", f"{lport}:localhost:{rport}", "lopen"],
+                           capture_output=True, text=True, timeout=15)
+        if r.returncode != 0:
+            raise OSError("ポートをつなげなかった: " + (r.stderr.strip() or str(r.returncode)))
+        forwards[(control, rport)] = lport
+        return lport
+
+
+def open_url(url: str, conn: socket.socket) -> str:
+    u = urlsplit(url)
+    if u.scheme not in ("http", "https") or not u.hostname or any(c in url for c in "\r\n\0"):
+        raise ValueError("http/https の URL しか開かない")
+    if u.hostname in LOCAL_HOSTS:
+        control = peer_control_path(conn)
+        if not control:
+            raise ValueError("ssh の接続が ControlMaster でないので、localhost のポートをつなげない")
+        rport = u.port or (443 if u.scheme == "https" else 80)
+        lport = forward(control, rport)
+        userinfo = u.netloc.rpartition("@")[0]
+        url = urlunsplit(u._replace(netloc=(userinfo + "@" if userinfo else "") + f"localhost:{lport}"))
+    subprocess.run(["/usr/bin/open", url], check=False)
+    return url
+
+
+class Handler(socketserver.StreamRequestHandler):
+    def read_text(self, size: int) -> str:
+        if not 0 <= size <= MAX_TEXT:
+            raise ValueError("大きすぎる")
+        data = self.rfile.read(size)
+        if len(data) != size:
+            raise ValueError("中身が途中で途切れた")
+        return data.decode("utf-8")
+
+    def handle(self):
+        try:
+            line = self.rfile.readline(MAX_HEADER)
+            if not line.endswith(b"\n"):
+                raise ValueError("見出しの行が長すぎるか途切れた")
+            head = json.loads(line)
+            size = int(head["size"])
+            kind = head.get("kind", "file")
+            if kind == "url":
+                url = open_url(self.read_text(size).strip(), self.connection)
+                self.wfile.write(f"ok {url}\n".encode())
+                return
+            if kind == "copy":
+                text = self.read_text(size)
+                subprocess.run(["/usr/bin/pbcopy"], input=text.encode(), check=False,
+                               env={**os.environ, "LANG": "en_US.UTF-8"})
+                self.wfile.write(f"ok {len(text)} 文字\n".encode())
+                return
+            if kind != "file":
+                raise ValueError("知らない頼み: " + str(kind))
+            if not 0 <= size <= MAX_SIZE:
+                raise ValueError("大きすぎる")
+            dest = destination(str(head.get("host", "")), str(head["path"]))
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            # 書き終えてから置き換える（途中の中身を Preview が読まないように）
+            fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=".lopen-")
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    left = size
+                    while left:
+                        chunk = self.rfile.read(min(left, 1 << 20))
+                        if not chunk:
+                            raise ValueError("中身が途中で途切れた")
+                        f.write(chunk)
+                        left -= len(chunk)
+                os.replace(tmp, dest)
+            except BaseException:
+                os.unlink(tmp)
+                raise
+            if head.get("open", True):
+                subprocess.run(["/usr/bin/open", "-a", "Preview", str(dest)], check=False)
+            self.wfile.write(f"ok {dest}\n".encode())
+        except Exception as e:  # 相手に理由を返して、受け取り役自体は止めない
+            try:
+                self.wfile.write(f"error {e}\n".encode())
+            except OSError:
+                pass
+
+
+class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+def main():
+    STATE.mkdir(parents=True, exist_ok=True)
+    os.chmod(STATE, 0o700)
+    if SOCK.exists() or SOCK.is_symlink():
+        SOCK.unlink()
+    old = os.umask(0o177)
+    try:
+        server = Server(str(SOCK), Handler)
+    finally:
+        os.umask(old)
+    print(f"lopen-receiver: {SOCK}", file=sys.stderr, flush=True)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

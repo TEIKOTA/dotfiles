@@ -1,0 +1,26 @@
+# GitHub Dark Default（Ghostty 同梱のテーマ）をもとにしたダーク用の配色（2026-12 の見た目の決定）
+# - 背景を #0d1117 から一段明るい GitHub の面の色 #161b22 に変えた
+# - この背景でコントラスト比が 4.5 に届かなかった色（palette 8）を、色合いを保ったまま
+#   明るくして 4.5 以上にした（minimum-contrast は黒か白に置き換えて色の意味が消えるので使わない）
+palette = 0=#484f58
+palette = 1=#ff7b72
+palette = 2=#3fb950
+palette = 3=#d29922
+palette = 4=#58a6ff
+palette = 5=#bc8cff
+palette = 6=#39c5cf
+palette = 7=#b1bac4
+palette = 8=#7d8590
+palette = 9=#ffa198
+palette = 10=#56d364
+palette = 11=#e3b341
+palette = 12=#79c0ff
+palette = 13=#d2a8ff
+palette = 14=#56d4dd
+palette = 15=#ffffff
+background = #161b22
+foreground = #e6edf3
+cursor-color = #2f81f7
+cursor-text = #6fc1ff
+selection-background = #e6edf3
+selection-foreground = #0d1117

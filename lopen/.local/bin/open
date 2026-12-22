@@ -1,0 +1,27 @@
+#!/bin/zsh -f
+# open の代わり。ssh 先で打つと、PDF・画像と URL は手元の Mac で開く（lopen の通路を使う）。
+# 手元へ回すのは「ssh か herdr の中で、手元への通路が使えて、引数が全部 URL か PDF・画像」のときだけ。
+# それ以外（手元の Mac で打ったとき、オプション付き、フォルダや .app など）は、本物の /usr/bin/open にそのまま渡す。
+emulate -L zsh
+real=/usr/bin/open
+lopen=${0:A:h}/lopen
+if (( $# )) && [[ -n ${SSH_CONNECTION:-}${HERDR_ENV:-} ]] && $lopen --check; then
+  typeset -a urls files
+  for a in "$@"; do
+    case $a in
+      http://* | https://*) urls+=($a) ;;
+      -*) exec $real "$@" ;;
+      *)
+        if [[ -f $a && ${a:e:l} == (pdf|png|jpg|jpeg|gif|tif|tiff|bmp|webp|heic) ]]; then
+          files+=($a)
+        else
+          exec $real "$@"
+        fi ;;
+    esac
+  done
+  rc=0
+  (( $#files )) && { $lopen $files || rc=1 }
+  (( $#urls )) && { $lopen --url $urls || rc=1 }
+  exit $rc
+fi
+exec $real "$@"

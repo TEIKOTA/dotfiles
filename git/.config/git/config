@@ -1,0 +1,13 @@
+# 共通の git 設定（dotfiles で管理）
+# git は ~/.config/git/config と ~/.gitconfig の両方を読み、~/.gitconfig が優先される。
+# `git config --global` は ~/.gitconfig があればそちらに書くので、~/.gitconfig は「その Mac だけの設定」の置き場にする
+#   （gh auth setup-git の認証ヘルパー、project-template の setup-user-hooks.sh が足す hook など）。
+# 除外パターンの既定の置き場は ~/.config/git/ignore なので core.excludesFile は設定しない。
+# 旧 ~/.gitconfig の [filter "lfs"] は git-lfs 本体が入っていなかったので持ってきていない（必要になったら git lfs install）。
+
+[user]
+	name = Tこーた
+	email = 171642933+TEIKOTA@users.noreply.github.com
+[pull]
+	rebase = false
+	ff = only

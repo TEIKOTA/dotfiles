@@ -1,0 +1,8 @@
+#!/bin/zsh -f
+# pbcopy の代わり。ssh 先で使うと、手元の Mac のクリップボードに入れる（lopen の通路を使う）。
+# 手元の Mac で使ったとき・通路が無いとき・オプション付きのときは、本物の /usr/bin/pbcopy にそのまま渡す。
+lopen=${0:A:h}/lopen
+if (( ! $# )) && [[ -n ${SSH_CONNECTION:-}${HERDR_ENV:-} ]] && $lopen --check; then
+  exec $lopen --copy
+fi
+exec /usr/bin/pbcopy "$@"

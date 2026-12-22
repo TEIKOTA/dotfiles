@@ -1,0 +1,37 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # まっさらな Mac にリンクが張れるか。setup.sh 全体は、アプリの導入とログインが要るので流さない
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 構文
+        run: |
+          git ls-files '*.sh' .githooks | xargs -n1 bash -n
+          git ls-files '*.zsh' 'zsh/.z*' | xargs -n1 zsh -n
+          git ls-files '*.py' lopen-receiver/.local/libexec | xargs -n1 python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())'
+
+      - name: リンク
+        run: |
+          brew install --quiet stow
+          echo '# 元からあった設定' > ~/.zshrc
+          scripts/link.sh
+          grep -rq '元からあった設定' ~/.dotfiles-backup   # ぶつかったファイルは退避されている
+          scripts/doctor.sh | sed '/== 秘密情報/,$d' | tee links.txt
+          ! grep '✗' links.txt
+
+      - name: Claude Code のフック
+        run: |
+          brew install --quiet jq
+          for t in ~/.claude/hooks/tests/*.test.sh; do bash "$t"; done

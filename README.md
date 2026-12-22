@@ -91,7 +91,8 @@ dotfiles
 ├── macos/defaults/    # AltTab と Rectangle の設定
 ├── examples/          # マシンごとの設定（*.local）の例
 ├── docs/DESIGN.md     # 決めたことと、その理由
-└── .githooks/         # コミット前に秘密情報を検査する
+├── .githooks/         # コミット前に秘密情報を検査する
+└── .github/           # push のたびに、まっさらな macOS でリンクとフックを確かめる
 ```
 
 ## 共通設定と端末ごとの設定

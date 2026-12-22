@@ -63,7 +63,7 @@ git clone https://github.com/TEIKOTA/dotfiles.git ~/dotfiles
 | conda（研究用） | 必要な Mac だけ miniconda を `~/miniconda3` に入れる。zsh は `~/miniconda3` があるときだけ conda を読み込む |
 | Hugging Face CLI | 使うときに `uv tool install huggingface_hub` |
 | brave-tab-switcher | 自作の Brave 拡張（プレビュー付きタブ切り替え）。`setup.sh` が `~/src/brave-tab-switcher` に取ってくる。`brave://extensions` で「デベロッパーモード」→「パッケージ化されていない拡張機能を読み込む」で `extension/` を選び、`brave://extensions/shortcuts` で「［Karabiner 用］…次のタブへ」に `⌃Q`、「…前のタブへ」に `⌃⇧Q`、「Ctrl 押下の通知」に `⌘⇧8`、「Ctrl 解放の通知」に `⌘⇧9` を割り当てる（Karabiner が Brave の中だけ `Ctrl+Tab` → `⌃Q` に付け替え、左 Ctrl の押下・解放を `⌘⇧8` / `⌘⇧9` で知らせる） |
-| mdview.nvim | 開発するなら `gh repo clone TEIKOTA/mdview.nvim ~/src/mdview.nvim`（無くても nvim は GitHub から取ってくる。非公開の間は `gh auth login` が先に必要） |
+| mdview.nvim | 開発するなら `gh repo clone TEIKOTA/mdview.nvim ~/src/mdview.nvim`（無くても nvim は GitHub から取ってくる） |
 
 ## 構成
 

@@ -1,7 +1,8 @@
 #!/bin/zsh -f
 # ⌃Tab で「使った順」をたどる。
-#   cycle.zsh next|prev   たどり始めなら今の並び（= 使った順）を覚え、その中で次・前のタブへ移る。並べ替えはしない
-#   cycle.zsh commit      ⌃ を離したとき。たどっていたら印を消し、今のタブを先頭へ動かす（mru.zsh）
+#   cycle.zsh next|prev   たどり始めなら使った順（mru.zsh の記録）を写し、その中で次・前のタブへ移る
+#   cycle.zsh commit      ⌃ を離したとき。たどっていたら印を消し、今のタブを「最後に使ったタブ」にする（mru.zsh）
+# タブの並びは動かさない。
 # 印（$HERDR_PLUGIN_STATE_DIR/cycle）: 1 行目 = ワークスペース、2 行目 = 今の位置、3 行目以降 = 覚えた並び。
 # ⌃ を離した合図が届かなかったときのため、30 秒より古い印は捨てて最初からにする。
 emulate -L zsh
@@ -26,9 +27,12 @@ if [[ -f $state ]]; then
 fi
 if [[ ! -f $state ]]; then
   list=$($herdr tab list --workspace $ws 2>/dev/null) || exit 0
-  tabs=()
-  while [[ $list =~ '"tab_id":"([^"]*)"' ]]; do tabs+=$match[1]; list=${list[$MEND+1,-1]}; done
-  pos=${tabs[(i)$cur]}
+  open=()
+  while [[ $list =~ '"tab_id":"([^"]*)"' ]]; do open+=$match[1]; list=${list[$MEND+1,-1]}; done
+  used=(); [[ -f $dir/order-$ws ]] && used=("${(@f)$(<$dir/order-$ws)}")
+  # 今のタブ → 使った順（閉じたものは除く）→ まだ使った記録の無いもの
+  tabs=($cur ${${used:*open}:#$cur}); tabs+=(${${open:|used}:#$cur})
+  pos=1
 else
   pos=$lines[2]; tabs=(${lines[3,-1]})
 fi

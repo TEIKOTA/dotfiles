@@ -1,20 +1,18 @@
 #!/bin/zsh -f
-# タブを選んだら、そのタブを先頭へ動かす（タブの並び = 使った順）。
+# タブを使った順を覚える（⌃Tab の cycle.zsh が使う）。タブの並びそのものは動かさない。
 #   mru.zsh                tab.focused のイベントから（選んだタブは HERDR_PLUGIN_EVENT_JSON）
 #   mru.zsh TAB_ID WS_ID   cycle.zsh の確定から
-# ⌃Tab でたどっている間（cycle.zsh の印がある間）は動かさない。すでに先頭なら何もしない。
-# 動かすと tab.moved が出て sync.zsh が番号を付け直す。タブを動かす CLI は無いので、API（tab.move）をソケットへ送る。
+# ⌃Tab でたどっている間（cycle.zsh の印がある間）は記録しない。
+# 記録: $HERDR_PLUGIN_STATE_DIR/order-<ワークスペース>。1 行に 1 つ、新しく使った順のタブの ID。
 emulate -L zsh
-herdr=${HERDR_BIN_PATH:-herdr}
-sock=${HERDR_SOCKET_PATH:-$HOME/.config/herdr/herdr.sock}
-cycling=$HERDR_PLUGIN_STATE_DIR/cycle
+dir=${HERDR_PLUGIN_STATE_DIR:?}; mkdir -p $dir
 if (( $# == 2 )); then
   id=$1 ws=$2
 else
-  [[ -f $cycling ]] && exit 0
+  [[ -f $dir/cycle ]] && exit 0
   [[ $HERDR_PLUGIN_EVENT_JSON =~ '"tab_id":"([^"]*)"' ]] || exit 0; id=$match[1]
   [[ $HERDR_PLUGIN_EVENT_JSON =~ '"workspace_id":"([^"]*)"' ]] || exit 0; ws=$match[1]
 fi
-list=$($herdr tab list --workspace $ws 2>/dev/null) || exit 0
-[[ $list =~ '"tab_id":"([^"]*)"' && $match[1] == $id ]] && exit 0
-print -r -- "{\"id\":\"mru\",\"method\":\"tab.move\",\"params\":{\"tab_id\":\"$id\",\"insert_index\":0}}" | nc -U -w 2 $sock >/dev/null
+order=$dir/order-$ws
+old=(); [[ -f $order ]] && old=("${(@f)$(<$order)}")
+print -l -- $id ${old:#$id} > $order

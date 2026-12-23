@@ -3,8 +3,7 @@
 # タブを作る・閉じる・動かす・名前を変えるたびに sync.zsh を動かして、その場で付け直す。
 # ⌘W（ペインを閉じる）や exit でタブの最後のペインが消えたときは、タブも消えるのに tab.closed が出ない
 # （herdr 0.9.5 で確かめた）ので、pane.closed と pane.exited でも動かす。何度動いても結果は同じなので害はない。
-# タブを選ぶたびに mru.zsh がそのタブを先頭へ動かすので、タブの並びは使った順になる。
-# ⌃Tab でたどっている間（cycle.zsh）は並べ替えず、⌃ を離したときにまとめて動かす。
+# タブを選ぶたびに mru.zsh が使った順を記録し、⌃Tab（cycle.zsh）がその順にたどる。タブの並びは動かさない。
 # 登録（マシンごとに 1 回）: herdr plugin link ~/.config/herdr/plugins/tab-numbers
 id = "dotfiles.tab-numbers"
 name = "Tab numbers"
@@ -37,7 +36,7 @@ command = ["zsh", "-f", "sync.zsh"]
 on = "pane.exited"
 command = ["zsh", "-f", "sync.zsh"]
 
-# タブを選んだら先頭へ動かす（使った順に並べる）
+# タブを使った順を記録する
 [[events]]
 on = "tab.focused"
 command = ["zsh", "-f", "mru.zsh"]
@@ -55,7 +54,7 @@ title = "Previous tab in recent order"
 contexts = ["global"]
 command = ["zsh", "-f", "cycle.zsh", "prev"]
 
-# ⌃ を離したとき（Karabiner → Ghostty が prefix+y を送る）: 今のタブを先頭へ動かして確定する。たどっていなければ何もしない
+# ⌃ を離したとき（Karabiner → Ghostty が prefix+y を送る）: そのタブに確定する。たどっていなければ何もしない
 [[actions]]
 id = "cycle_commit"
 title = "Commit recent-order tab switch"

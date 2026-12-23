@@ -90,6 +90,11 @@ keybind = super+alt+arrow_right=text:\x11l
 keybind = super+]=text:\x11\t
 keybind = super+[=text:\x11\x1b[Z
 keybind = super+shift+enter=text:\x11z
+# ⌘Enter は既定で macOS の全画面。⌘⇧Enter と押し間違えやすく、入ると Rectangle で動かせなくなるので止める（全画面は ⌃⌘F）
+keybind = super+enter=ignore
+# ⌘↓ / ⌘↑: サイドバーの並びで次・前のワークスペースへ移る。手元と ssh 先をまたぐ（herdr の prefix+w → 下・上 → Enter）
+keybind = super+arrow_down=text:\x11w\x1b[B\r
+keybind = super+arrow_up=text:\x11w\x1b[A\r
 keybind = super+b=text:\x11b
 # ⌘U: Claude の利用上限（5h と 7d）を画面の中央に出す（herdr のプラグイン dotfiles.usage）
 keybind = super+u=text:\x11u
@@ -97,9 +102,9 @@ keybind = super+w=text:\x11x
 keybind = super+t=text:\x11c
 keybind = super+shift+]=text:\x11n
 keybind = super+shift+[=text:\x11p
-# ⌃Tab / ⌃⇧Tab: ⌃ を押している間は「使った順」をたどってタブを移り、⌃ を離したら確定してそのタブを先頭へ動かす（herdr の
+# ⌃Tab / ⌃⇧Tab: ⌃ を押している間は「使った順」をたどってタブを移り、⌃ を離したら確定する（herdr の
 # tab-numbers プラグイン）。離したことは端末では分からないので、Karabiner が Ghostty の中だけ ⌃ を離したときに ⌘⇧9 を送る。
-# タブは使った順に並ぶので、⌘1〜9 と ⌘⇧] ⌘⇧[ はその並びで移る
+# タブの並びは動かないので、⌘1〜9 と ⌘⇧] ⌘⇧[ はいつも同じ場所へ移る
 keybind = ctrl+tab=text:\x11a
 keybind = ctrl+shift+tab=text:\x11A
 keybind = super+shift+9=text:\x11y

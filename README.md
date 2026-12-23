@@ -26,6 +26,7 @@
 | ⌘⇧Enter | ペインを全画面にする |
 | ⌃Tab | 使った順にタブをたどる（⌃ を離すと決まる） |
 | ⌘1〜9 | タブを番号で選ぶ |
+| ⌘↓ / ⌘↑ | 手元と ssh 先を行き来する（サイドバーの次・前へ） |
 | ⌘B | サイドバーを開け閉めする |
 | ⌘U | Claude の利用上限を見る |
 | Ctrl+Q | herdr のプレフィックス |
@@ -76,7 +77,7 @@ dotfiles
 ├── zsh/               # .zshrc, .zprofile, 用途ごとの設定
 ├── ghostty/           # ターミナルの設定と配色
 ├── herdr/             # タブと分割の設定。plugins/ に自作の 2 つ
-│                      #   tab-numbers: タブの番号と並び / usage: Claude の利用上限
+│                      #   tab-numbers: タブの番号と、使った順の切り替え / usage: Claude の利用上限
 ├── nvim/              # init.lua, lua/config/（基本）, lua/plugins/（プラグインごと）
 ├── claude/            # Claude Code の CLAUDE.md, ステータスライン, フック, スキル
 ├── karabiner/         # キーとマウスのボタンの割り当て

@@ -67,16 +67,17 @@ peach = "#db6d28"
 # 裏に回す」、Neovim の「1 画面戻る」とぶつかる。ctrl+q は zsh の「打ちかけの行をいったんしまう」と
 # Neovim の矩形選択の別キー（普段は ctrl+v）くらいで、どちらもめったに使わない
 prefix = "ctrl+q"
-# ワークスペース（サイドバーの spaces）は使わず、タブとペインだけで回す。作る・選ぶ・名前を変える・閉じるの
-# キーを外し、うっかり増やさないようにする（worktree を開くと新しいワークスペースになるので、それも外す）
-workspace_picker = ""
+# ワークスペース（サイドバーの spaces）は使わず、タブとペインだけで回す。作る・名前を変える・閉じるの
+# キーを外し、うっかり増やさないようにする（worktree を開くと新しいワークスペースになるので、それも外す）。
+# 選ぶキーだけは残す: 手元と ssh 先を行き来するのに使う（⌘↓ / ⌘↑ で Ghostty が送る）
+workspace_picker = "prefix+w"
 new_workspace = ""
 rename_workspace = ""
 close_workspace = ""
 new_worktree = ""
 
 # ⌃Tab / ⌃⇧Tab / ⌃ を離す（Ghostty が prefix+a / prefix+shift+a / prefix+y を送る。離した合図は Karabiner）:
-# ⌃ を押している間は「使った順」をたどって移り、離したところで確定してそのタブを先頭へ動かす（plugins/tab-numbers の cycle.zsh）
+# ⌃ を押している間は「使った順」をたどって移り、離したところで確定する。タブの並びは動かない（plugins/tab-numbers の cycle.zsh）
 [[keys.command]]
 key = "prefix+a"
 type = "plugin_action"

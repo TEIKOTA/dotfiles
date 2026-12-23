@@ -106,12 +106,9 @@ keybind = super+w=text:\x11x
 keybind = super+t=text:\x11c
 keybind = super+shift+]=text:\x11n
 keybind = super+shift+[=text:\x11p
-# ⌃Tab / ⌃⇧Tab: ⌃ を押している間は「使った順」をたどってタブを移り、⌃ を離したら確定する（herdr の
-# tab-numbers プラグイン）。離したことは端末では分からないので、Karabiner が、⌃Tab を押したあとに ⌃ を離したときだけ ⌘⇧9 を送る。
-# タブの並びは動かないので、⌘1〜9 と ⌘⇧] ⌘⇧[ はいつも同じ場所へ移る
-keybind = ctrl+tab=text:\x11a
-keybind = ctrl+shift+tab=text:\x11A
-keybind = super+shift+9=text:\x11y
+# ⌃Tab / ⌃⇧Tab: 並びどおりに次・前のタブへ（⌘⇧] / ⌘⇧[ と同じ）
+keybind = ctrl+tab=text:\x11n
+keybind = ctrl+shift+tab=text:\x11p
 keybind = super+1=text:\x111
 keybind = super+digit_1=text:\x111
 keybind = super+2=text:\x112

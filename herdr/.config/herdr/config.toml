@@ -85,26 +85,6 @@ focus_agent = "prefix+alt+1..9"
 next_agent = "prefix+period"
 previous_agent = "prefix+comma"
 
-# ⌃Tab / ⌃⇧Tab / ⌃ を離す（Ghostty が prefix+a / prefix+shift+a / prefix+y を送る。離した合図は Karabiner）:
-# ⌃ を押している間は「使った順」をたどって移り、離したところで確定する。タブの並びは動かない（plugins/tab-numbers の cycle.zsh）
-[[keys.command]]
-key = "prefix+a"
-type = "plugin_action"
-command = "dotfiles.tab-numbers.cycle"
-description = "next tab in recent order"
-
-[[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "dotfiles.tab-numbers.cycle_back"
-description = "previous tab in recent order"
-
-[[keys.command]]
-key = "prefix+y"
-type = "plugin_action"
-command = "dotfiles.tab-numbers.cycle_commit"
-description = "commit recent-order tab switch"
-
 # ⌘U（Ghostty が prefix+u を送る）: Claude の利用上限（5h と 7d）を画面の中央に出す。何かキーで閉じる
 [[keys.command]]
 key = "prefix+u"

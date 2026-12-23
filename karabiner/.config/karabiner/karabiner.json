@@ -418,55 +418,6 @@
                         ]
                     },
                     {
-                        "description": "Ghostty の中だけ: Ctrl+Tab を押したあとに限り、左 Ctrl（Caps Lock からの変換も含む）を離したら Cmd+Shift+9 で知らせる（herdr の「使った順」のタブ切り替えの確定）",
-                        "manipulators": [
-                            {
-                                "type": "basic",
-                                "from": {"key_code": "tab", "modifiers": {"mandatory": ["control", "shift"]}},
-                                "to": [{"key_code": "tab", "modifiers": ["left_control", "left_shift"]}, {"set_variable": {"name": "ghostty_ctrl_tab", "value": 1}}],
-                                "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]}]
-                            },
-                            {
-                                "type": "basic",
-                                "from": {"key_code": "tab", "modifiers": {"mandatory": ["control"]}},
-                                "to": [{"key_code": "tab", "modifiers": ["left_control"]}, {"set_variable": {"name": "ghostty_ctrl_tab", "value": 1}}],
-                                "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]}]
-                            },
-                            {
-                                "type": "basic",
-                                "from": {"key_code": "left_control", "modifiers": {"optional": ["any"]}},
-                                "to": [{"key_code": "left_control"}],
-                                "to_if_alone": [{"key_code": "escape"}],
-                                "to_after_key_up": [
-                                    {"key_code": "9", "modifiers": ["left_command", "left_shift"], "conditions": [{"type": "variable_if", "name": "ghostty_ctrl_tab", "value": 1}]},
-                                    {"set_variable": {"name": "ghostty_ctrl_tab", "value": 0}}
-                                ],
-                                "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]}, {"type": "device_if", "identifiers": [{"is_built_in_keyboard": true}]}]
-                            },
-                            {
-                                "type": "basic",
-                                "from": {"key_code": "left_control", "modifiers": {"optional": ["any"]}},
-                                "to": [{"key_code": "left_control"}],
-                                "to_after_key_up": [
-                                    {"key_code": "9", "modifiers": ["left_command", "left_shift"], "conditions": [{"type": "variable_if", "name": "ghostty_ctrl_tab", "value": 1}]},
-                                    {"set_variable": {"name": "ghostty_ctrl_tab", "value": 0}}
-                                ],
-                                "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]}]
-                            },
-                            {
-                                "type": "basic",
-                                "from": {"key_code": "caps_lock", "modifiers": {"optional": ["any"]}},
-                                "to": [{"key_code": "left_control"}],
-                                "to_if_alone": [{"key_code": "escape"}],
-                                "to_after_key_up": [
-                                    {"key_code": "9", "modifiers": ["left_command", "left_shift"], "conditions": [{"type": "variable_if", "name": "ghostty_ctrl_tab", "value": 1}]},
-                                    {"set_variable": {"name": "ghostty_ctrl_tab", "value": 0}}
-                                ],
-                                "conditions": [{"type": "frontmost_application_if", "bundle_identifiers": ["^com\\.mitchellh\\.ghostty$"]}]
-                            }
-                        ]
-                    },
-                    {
                         "description": "Caps Lock と内蔵左 Ctrl を、短押しで Escape・組み合わせで Control にする",
                         "manipulators": [
                             {

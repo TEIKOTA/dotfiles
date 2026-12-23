@@ -10,6 +10,7 @@ return {
     { "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "文字で探す（grep）" },
     { "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "開いているバッファ" },
     { "<leader>fr", "<cmd>Telescope oldfiles<CR>", desc = "最近開いたファイル" },
+    { "<leader>fk", "<cmd>Telescope keymaps<CR>", desc = "キーの一覧" },
     { "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "ヘルプ" },
     { "<leader>fd", "<cmd>Telescope diagnostics<CR>", desc = "診断の一覧" },
     { "<leader>fs", "<cmd>Telescope lsp_document_symbols<CR>", desc = "このファイルのシンボル" },

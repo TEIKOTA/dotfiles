@@ -3,7 +3,7 @@ return {
   event = "BufWritePre",
   cmd = "ConformInfo",
   keys = {
-    { "<leader>f", function() require("conform").format({ async = true }) end, desc = "フォーマット" },
+    { "<leader>cf", function() require("conform").format({ async = true }) end, mode = { "n", "x" }, desc = "フォーマット" },
   },
   opts = {
     formatters_by_ft = {
@@ -25,7 +25,7 @@ return {
     -- LSP のフォーマットには頼らない（ts_ls が勝手に整形しないように）
     default_format_opts = { lsp_format = "never" },
     format_on_save = function(bufnr)
-      -- Python は保存時には整形しない（<leader>f で手動）
+      -- Python は保存時には整形しない（<leader>cf で手動）
       if vim.bo[bufnr].filetype == "python" then return end
       return { timeout_ms = 1000 }
     end,

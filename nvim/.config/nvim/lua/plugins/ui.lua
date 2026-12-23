@@ -6,7 +6,9 @@ return {
       spec = {
         { "<leader>f", group = "検索" },
         { "<leader>c", group = "コード" },
+        { "<leader>g", group = "Git（lazygit）" },
         { "<leader>h", group = "Git の変更箇所" },
+        { "<leader>m", group = "Markdown" },
       },
     },
   },

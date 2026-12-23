@@ -18,11 +18,11 @@ end
 vim.api.nvim_create_autocmd("LspAttach", {
   group = augroup,
   callback = function(ev)
-    local function map(lhs, rhs, desc)
-      vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
+    local function map(lhs, rhs, desc, mode)
+      vim.keymap.set(mode or "n", lhs, rhs, { buffer = ev.buf, desc = desc })
     end
     map("gd", vim.lsp.buf.definition, "定義へ移動")
-    map("<leader>ca", vim.lsp.buf.code_action, "コードアクション")
+    map("<leader>ca", vim.lsp.buf.code_action, "コードアクション", { "n", "x" })
     map("<leader>cr", vim.lsp.buf.rename, "名前を変更")
     -- K（ホバー）、grr（参照）、gri（実装）、]d / [d（診断の移動）は標準で使える
   end,

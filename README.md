@@ -129,6 +129,7 @@ git push
 - **新しい設定ファイルを管理したいとき**: パッケージのディレクトリにホームからの相対パスで置き、`scripts/packages.sh` に足して `scripts/link.sh <パッケージ>`
 - **AltTab・Rectangle の設定を変えたとき**: `python3 -I scripts/macos-prefs.py export`
 - **macOS の設定を変えたとき**: `scripts/macos-defaults.sh` に書き足す
+- **テキストやコードをダブルクリックで nvim に開く**: `scripts/nvim-app.sh` を 1 回実行する。対象の拡張子はその中の `EXTS`
 - **点検**: `scripts/doctor.sh`
 
 ## 戻す

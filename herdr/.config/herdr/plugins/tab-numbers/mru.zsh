@@ -14,5 +14,5 @@ else
   [[ $HERDR_PLUGIN_EVENT_JSON =~ '"workspace_id":"([^"]*)"' ]] || exit 0; ws=$match[1]
 fi
 order=$dir/order-$ws
-old=(); [[ -f $order ]] && old=("${(@f)$(<$order)}")
+old=(); [[ -f $order ]] && old=("${(@f)$(cat $order)}")
 print -l -- $id ${old:#$id} > $order

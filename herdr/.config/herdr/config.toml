@@ -79,6 +79,11 @@ new_workspace = ""
 rename_workspace = ""
 close_workspace = ""
 new_worktree = ""
+# エージェントへ飛ぶ。順番はサイドバーのエージェント欄（agent_panel_sort = "priority"）と同じで、手元と ssh 先をまとめて数える:
+# 返事待ち → 終わったがまだ見ていない → 作業中 → 待機中。⌘J が 1 番（いちばん手が要るもの）、⌘K が次へ
+focus_agent = "prefix+alt+1..9"
+next_agent = "prefix+period"
+previous_agent = "prefix+comma"
 
 # ⌃Tab / ⌃⇧Tab / ⌃ を離す（Ghostty が prefix+a / prefix+shift+a / prefix+y を送る。離した合図は Karabiner）:
 # ⌃ を押している間は「使った順」をたどって移り、離したところで確定する。タブの並びは動かない（plugins/tab-numbers の cycle.zsh）

@@ -10,6 +10,8 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 # ブラウザを開くツール（gh・Python など）も open を使う。ssh 先では ~/.local/bin/open が手元の Mac のブラウザへ回す（lopen）
 export BROWSER=open
+# 外部のエディタを開くツール（Claude Code の Ctrl+G・git など）は nvim を使う
+export EDITOR=nvim
 
 # OrbStack（docker などのコマンドと補完）
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :

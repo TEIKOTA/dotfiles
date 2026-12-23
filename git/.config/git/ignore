@@ -1,4 +1,4 @@
-# Claude Code auto-compact 区切りマーカー(PreCompact hook が消費する)
+# 前に使っていた auto-compact の合図（もう作らない。残っている分を git に出さない）
 .compact-ok
 
 **/.claude/.cc-writes/

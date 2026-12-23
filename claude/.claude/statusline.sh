@@ -400,14 +400,6 @@ elif [ "$CTX_HAS_USAGE" = "1" ]; then
   CTX_PCT=$(normalize_pct "$CTX_PCT")
 fi
 
-# --- auto-compact guard 連携(表示は変えない) ---
-# PreCompact hook (guard-auto-compact.sh) が読む使用率をセッション別に書き出す。
-# 85%以上なら dirty でも緊急 compact を許可するための入力。
-if [ -n "$SESSION_ID" ] && is_int "$CTX_PCT"; then
-  mkdir -p "$HOME/.claude/tmp" 2>/dev/null \
-    && printf '%s' "$CTX_PCT" > "$HOME/.claude/tmp/compact-pct-$SESSION_ID" 2>/dev/null || true
-fi
-
 # --- Effort ---
 
 # 正式なライブ値だけを採用する。

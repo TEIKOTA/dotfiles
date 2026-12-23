@@ -2,7 +2,7 @@
 """~/.claude/settings.json に、dotfiles が持つ分だけを書き足す（何度流しても同じ結果）。
 
 settings.json は Claude Code や project-template の harness/install.py も書き換えるので、リンクにはしない。
-ここで触るのは下の SETTINGS のキー・env の 2 つ・dotfiles の hook の登録だけ。autoMode と permissions は harness が持つので触らない。
+ここで触るのは下の SETTINGS のキー・env・dotfiles の hook の登録だけ。autoMode と permissions は harness が持つので触らない。
 書く前に ~/.dotfiles-backup/<時刻>-claude-settings/ へ写す。
 """
 import json
@@ -20,13 +20,10 @@ SETTINGS = {
     "attribution": {"commit": "", "pr": ""},
 }
 ENV = {
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "30",  # この先は区切りでだけ要約する（hooks/guard-auto-compact.sh）
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
 }
 # (イベント, matcher, command)
 HOOK_ENTRIES = [
-    ("PreCompact", "auto", f'bash "{HOOKS}/guard-auto-compact.sh"'),
-    ("PostToolUse", "Bash", f'bash "{HOOKS}/stamp-compact-ok-marker.sh"'),
     ("Stop", None, f'python3 "{HOOKS}/japanese-final-guard.py"'),
     # 要約の直後に、登録してある作業の台帳を差し込む
     ("SessionStart", "compact|resume", f'python3 "{HOOKS}/session-ledger.py"'),
@@ -36,7 +33,9 @@ HOOK_ENTRIES = [
 ]
 # 前の書き方（消す）
 OLD_KEYS = ["includeCoAuthoredBy", "voiceEnabled"]
-OLD_ENV = ["CLAUDE_CODE_AUTO_COMPACT_WINDOW"]
+# 自動の要約は Claude Code の既定（auto）に任せる。割合の指定が残ると、既定の窓が 40 万から 100 万トークンに広がる
+OLD_ENV = ["CLAUDE_CODE_AUTO_COMPACT_WINDOW", "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE"]
+OLD_SCRIPTS = {"guard-auto-compact.sh", "stamp-compact-ok-marker.sh"}
 
 
 def script_name(command: str) -> str:
@@ -56,7 +55,7 @@ def main() -> None:
         env.pop(k, None)
 
     # dotfiles の hook は、書き方（フルパスか $HOME か）に関わらず、同じスクリプト名の登録を外してから入れ直す
-    ours = {script_name(c) for _, _, c in HOOK_ENTRIES}
+    ours = {script_name(c) for _, _, c in HOOK_ENTRIES} | OLD_SCRIPTS
     hooks = data.setdefault("hooks", {})
     for event, groups in list(hooks.items()):
         for g in groups:

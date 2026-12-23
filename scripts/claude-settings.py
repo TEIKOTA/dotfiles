@@ -25,7 +25,8 @@ ENV = {
 # (イベント, matcher, command)
 HOOK_ENTRIES = [
     ("Stop", None, f'python3 "{HOOKS}/japanese-final-guard.py"'),
-    # 要約の直後に、登録してある作業の台帳を差し込む
+    # 要約の前に残す項目を指示し、直後に台帳（無ければ利用者の直近の発言）を戻す
+    ("PreCompact", None, f'python3 "{HOOKS}/session-ledger.py"'),
     ("SessionStart", "compact|resume", f'python3 "{HOOKS}/session-ledger.py"'),
     # rtk: Bash のコマンドを `rtk …` に書き換えて出力を縮める（rtk init -g が入れるものと同じ。説明は RTK.md）。
     # auto mode でも、ターミナルの対話のセッションでは settings の command hook の書き換えは拒まれない（公式 hooks.md）

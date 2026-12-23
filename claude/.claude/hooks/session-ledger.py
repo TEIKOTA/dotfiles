@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""長い作業の台帳を、要約（compact）の直後に文脈へ差し込む（SessionStart hook。source は compact と resume）。
+"""要約（compact）で忘れないための hook。
 
-要約だけに頼ると、禁止や次の一手を書き漏らすことがある。台帳のファイルをセッションごとに登録しておくと、要約のたびに自動で入る。
-登録が無いセッションでは何も出さない。失敗しても session を止めない（常に exit 0）。
+要約の前（PreCompact）: 要約に必ず残す項目を指示する。
+要約の後（SessionStart の compact）: 登録した台帳を文脈に戻す。登録が無ければ、利用者の直近の発言を会話の記録から原文のまま戻す。
+再開（SessionStart の resume）: 台帳だけを戻す（会話はそのまま残っているため）。
+失敗しても session を止めない（常に exit 0）。
 
 使い方（Claude が Bash から。セッションの番号は CLAUDE_CODE_SESSION_ID）:
   python3 ~/.claude/hooks/session-ledger.py use <台帳のパス>   登録する
@@ -18,6 +20,15 @@ import sys
 # hook の出力は 10,000 字まで。超えると先頭 2,000 字だけになる（code.claude.com/docs/en/hooks）ので、余裕を持って収める
 LIMIT = 9000
 HEAD = 4000
+SAID_TOTAL = 6000  # 戻す発言の合計の字数（新しいものから入れる）
+SAID_EACH = 600  # 1 つの発言の上限
+KEEP = """要約には、次を必ず残す。
+- 利用者の指示・禁止・好みは、言い換えずに原文のまま引用する。期限や回数などの条件も落とさない。
+- 決めたことと理由。却下した案も残す。
+- 承認の状態。何が承認済みで、何が承認待ちかを、対象（PR の番号・ファイル・計算機）ごとに書く。承認は、その時に聞いた範囲だけのものとして書く。
+- 今動いているもの（子のエージェント・裏の処理・予定・他のセッションとの約束）。
+- 確かめた事実と、まだ確かめていないことを分ける。数値・パス・commit の番号は正確に写す。
+- 次の一手。"""
 STORE = os.path.expanduser(os.environ.get("SESSION_LEDGER_DIR", "~/.claude/tmp"))
 
 
@@ -52,6 +63,79 @@ def render(path):
     return "%s\n%s\n\n%s\n\n…（省略）…\n\n%s" % (top, note, head, tail)
 
 
+def clip(text, limit):
+    if len(text) <= limit:
+        return text
+    return "%s …（%d 字を省略）… %s" % (text[:limit * 2 // 3], len(text) - limit, text[-(limit // 3):])
+
+
+def texts(entry):
+    content = (entry.get("message") or {}).get("content")
+    if isinstance(content, list):
+        content = "\n".join(x.get("text", "") for x in content if isinstance(x, dict) and x.get("type") == "text")
+    return content if isinstance(content, str) else ""
+
+
+def current(transcript):
+    """今の会話につながる行だけを古い順に返す（巻き戻して捨てた枝の発言は入れない）."""
+    entries, last = {}, None
+    with open(transcript, encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(entry, dict) and entry.get("uuid") and not entry.get("isSidechain"):
+                last = entry["uuid"]
+                entries[last] = entry
+    chain = []
+    while last in entries:
+        entry = entries.pop(last)  # 取り出すので、輪になっていても止まる
+        chain.append(entry)
+        last = entry.get("parentUuid") or entry.get("logicalParentUuid")  # 要約の境目は logicalParentUuid でつながる
+    return chain[::-1]
+
+
+def said(transcript):
+    """会話の記録から、利用者本人の発言（origin が human）を古い順に返す。短い返事には、直前の Claude の問いを添える."""
+    out, asked = [], ""
+    for entry in current(transcript):
+        if entry.get("type") == "assistant":
+            asked = texts(entry).strip() or asked
+            continue
+        if entry.get("type") != "user" or (entry.get("origin") or {}).get("kind") != "human":
+            continue
+        text = re.sub(r"<system-reminder>.*?</system-reminder>", "", texts(entry), flags=re.S)
+        name = re.search(r"<command-name>(.*?)</command-name>", text)
+        if name:
+            args = re.search(r"<command-args>(.*?)</command-args>", text, re.S)
+            text = "%s %s" % (name.group(1), args.group(1) if args else "")
+        text = re.sub(r"<pasted_content[^>]*>(.*?)</pasted_content[^>]*>", lambda m: "［貼り付け: %s］" % clip(m.group(1).strip(), 200), text, flags=re.S).strip()
+        if not text:
+            continue
+        item = "- " + clip(text, SAID_EACH).replace("\n", "\n  ")
+        if len(text) <= 40 and asked:
+            item += "\n  （直前の Claude の文: %s）" % clip(asked.split("\n\n")[-1].replace("\n", " "), 300)
+        out.append(item)
+    return out
+
+
+def recall(transcript):
+    items = said(transcript)
+    kept, size = [], 0
+    for item in reversed(items):
+        if size + len(item) > SAID_TOTAL:
+            break
+        kept.insert(0, item)
+        size += len(item) + 1
+    if not kept:
+        return ""
+    return "\n".join([
+        "## 利用者の直近の発言（要約の直後に、会話の記録から原文のまま入れた。全 %d 件のうち新しい %d 件、古い順）" % (len(items), len(kept)),
+        "要約と食い違えば、こちらを正とする。すでに済んだ依頼もあるので、やり直さない。承認は、その時に聞いた範囲だけに効く。",
+        "細部が要るときは、会話の記録を検索する: %s" % transcript, "", *kept])
+
+
 def emit(text):
     """locale が ASCII でも落ちないよう、UTF-8 の byte で出す."""
     sys.stdout.buffer.write((text + "\n").encode("utf-8"))
@@ -84,11 +168,14 @@ def command(args):
 def hook():
     try:
         payload = json.load(sys.stdin)
-        if payload.get("source") in ("compact", "resume"):
+        if payload.get("hook_event_name") == "PreCompact":
+            emit(KEEP)
+        elif payload.get("source") in ("compact", "resume"):
             path = registered(payload.get("session_id"))
-            if path:
-                emit(render(path))
-    except Exception:  # 台帳の故障で session を止めない
+            text = render(path) if path else recall(payload["transcript_path"]) if payload["source"] == "compact" else ""
+            if text:
+                emit(text)
+    except Exception:  # hook の故障で session を止めない
         pass
 
 

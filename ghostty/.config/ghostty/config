@@ -92,9 +92,10 @@ keybind = super+[=text:\x11\x1b[Z
 keybind = super+shift+enter=text:\x11z
 # ⌘Enter は既定で macOS の全画面。⌘⇧Enter と押し間違えやすく、入ると Rectangle で動かせなくなるので止める（全画面は ⌃⌘F）
 keybind = super+enter=ignore
-# ⌘↓ / ⌘↑: サイドバーの並びで次・前のワークスペースへ移る。手元と ssh 先をまたぐ（herdr の prefix+w → 下・上 → Enter）
-keybind = super+arrow_down=text:\x11w\x1b[B\r
-keybind = super+arrow_up=text:\x11w\x1b[A\r
+# ⌘N: 新しいウィンドウは開かない。どのウィンドウも同じ herdr につながり、同じ画面が増えるだけになる
+keybind = super+n=ignore
+# ウィンドウを閉じるときに確認しない。閉じても herdr の中の作業は残る
+confirm-close-surface = false
 keybind = super+b=text:\x11b
 # ⌘U: Claude の利用上限（5h と 7d）を画面の中央に出す（herdr のプラグイン dotfiles.usage）
 keybind = super+u=text:\x11u

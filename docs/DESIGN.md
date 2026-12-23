@@ -70,6 +70,7 @@
 - フォルダごとリンクする。`karabiner.json` だけをリンクにすると、変更に気づかない。
 - Caps Lock は、短押しで Escape、組み合わせで Control にする。
 - マウスのボタンも Karabiner で割り当てる。Logi Options+ と併用すると同じマウスを取り合い、スクロールが止まることがあったので、Options+ はやめた。
+- Ghostty の中だけ、マウスの ⌘クリックを ⌃クリックに変える。herdr がマウスを受け取っている間は ⌘クリックでリンクが開かず、⌃クリックが herdr のリンクを開く操作のため。herdr の `mouse_capture` を切ると ⌘クリックは戻るが、タブやペインをマウスで選べなくなる。
 
 ## Claude Code
 

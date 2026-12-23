@@ -77,7 +77,7 @@ dotfiles
 ├── Brewfile           # アプリと CLI
 │
 │   # ホームへリンクするもの（中身はホームからの相対パス。1 フォルダが stow の 1 パッケージ）
-├── zsh/               # .zshrc, .zprofile, 用途ごとの設定
+├── zsh/               # .zshenv, .zprofile, .zshrc, 用途ごとの設定
 ├── ghostty/           # ターミナルの設定と配色
 ├── herdr/             # タブと分割の設定。plugins/ に自作の 2 つ
 │                      #   tab-numbers: タブの番号 / usage: Claude の利用上限

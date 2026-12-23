@@ -28,6 +28,14 @@ commit やブランチに入れず、`gh pr comment <番号> --attach <file>`（
 - `.compact-ok` は global gitignore 済み。
 - 実体: `~/.claude/hooks/guard-auto-compact.sh`（判断。毎回 `~/.claude/tmp/compact-guard.log` に 1 行残す）、`~/.claude/hooks/stamp-compact-ok-marker.sh`（commit 直後の合図と使用率の記録）。テストは `bash ~/.claude/hooks/tests/compact-marker.test.sh`。
 
+## 長い作業の台帳（要約で忘れないため）
+
+要約をまたぎそうな長い作業では、進み具合・決めたこと・禁止・次の一手を 1 つのファイル（台帳）に書き、始めに `python3 ~/.claude/hooks/session-ledger.py use <台帳のパス>` で登録する。要約の直後と再開のときに、中身が自動で文脈に入る。
+
+- 台帳の**冒頭**に「いまの作業・次の一手・禁止」を置き、変わるたびに書き換える（長い台帳は、冒頭の約 4,000 字と末尾だけが入る）。
+- 自動で入った文に「途中を省いた」とあれば、作業を続ける前に全文を Read で読む。
+- 終わったら `session-ledger.py off`。確かめるときは `show`。
+
 @RTK.md
 
 ## この設定の置き場所

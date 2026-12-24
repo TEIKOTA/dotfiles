@@ -99,9 +99,10 @@ confirm-close-surface = false
 keybind = super+b=text:\x11b
 # ⌘U: Claude の利用上限（5h と 7d）を画面の中央に出す（herdr のプラグイン dotfiles.usage）
 keybind = super+u=text:\x11u
-# ⌘J: いちばん手が要るエージェント（返事待ち・終わったもの）へ飛ぶ。⌘K: 一覧の次のエージェントへ。手元と ssh 先をまたぐ
+# ⌘J: いちばん手が要るエージェント（返事待ち・終わったもの）へ飛ぶ。⌘K / ⌘⇧K: 一覧の次 / 前のエージェントへ。手元と ssh 先をまたぐ
 keybind = super+j=text:\x11\x1b1
 keybind = super+k=text:\x11.
+keybind = super+shift+k=text:\x11,
 keybind = super+w=text:\x11x
 keybind = super+t=text:\x11c
 keybind = super+shift+]=text:\x11n

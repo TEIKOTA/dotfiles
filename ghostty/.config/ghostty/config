@@ -103,6 +103,8 @@ keybind = super+u=text:\x11u
 keybind = super+j=text:\x11\x1b1
 keybind = super+k=text:\x11.
 keybind = super+shift+k=text:\x11,
+# 既定では画面の内容を一時ファイルに書き出してパスを貼る。⌘⇧K の隣で押し間違えるので止める
+keybind = super+shift+j=ignore
 keybind = super+w=text:\x11x
 keybind = super+t=text:\x11c
 keybind = super+shift+]=text:\x11n

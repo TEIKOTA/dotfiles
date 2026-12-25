@@ -8,7 +8,7 @@
   term-bg rm 名前      足した画像を外す
   term-bg own          足した画像の一覧
 """
-import contextlib, fcntl, json, os, random, re, shutil, signal, subprocess, sys, tempfile, time, unicodedata, urllib.request
+import contextlib, fcntl, json, os, random, shutil, signal, subprocess, sys, tempfile, time, unicodedata, urllib.request
 
 SHARE = os.path.expanduser("~/.local/share/term-bg")   # 部品と、紙に刷るスクリプト
 STATE = os.path.expanduser("~/.local/state/term-bg")   # 仕上げた絵・一覧・状態（消しても作り直される）
@@ -54,18 +54,6 @@ def info(i):
 
 def label(a):
     return a["title"] + (f" / {a['artist']}" if a.get("artist") else "") + (f"（{a['year']}）" if a.get("year") else "")
-
-
-def short(a, width=24):
-    """タブの列に出す短い札: 題名（長ければ切る）と作者の姓"""
-    cells = lambda t: sum(2 if unicodedata.east_asian_width(c) in "WFA" else 1 for c in t)
-    who = a.get("artist", ""); who = who.split("・")[-1] if "・" in who else who.split(" ")[-1]
-    t = re.sub(r"\s*[(（].*[)）]$", "", a["title"])
-    if cells(t) > width:
-        while cells(t) > width - 1:
-            t = t[:-1]
-        t = t.rstrip() + "…"
-    return t + (f" / {who}" if who else "")
 
 
 def own():
@@ -149,24 +137,22 @@ def advance():
             blank()
             return None
         s["used"].append(i); save(s)
-        show(i, short(info(i)))
+        show(i)
     return i
 
 
-def show(i, text):
+def show(i):
     tmp = f"{STATE}/current.new"
     if os.path.lexists(tmp):
         os.remove(tmp)
     os.symlink(f"ready/{i}", tmp); os.replace(tmp, f"{STATE}/current")
-    with open(f"{STATE}/label", "w") as f:               # herdr のタブの列の右端に出す
-        f.write(text + "\n" if text else "")
 
 
 def blank():
     """絵が 1 枚も無いとき（入れた直後など）は、白い半紙を持たせておく"""
     if not os.path.exists(f"{STATE}/ready/.blank/info.json"):
         finish("-", {"id": ".blank", "title": ""})
-    show(".blank", "")
+    show(".blank")
 
 
 def reload_ghostty():

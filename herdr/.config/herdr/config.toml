@@ -106,8 +106,6 @@ description = "Next background picture"
 window_title = "{tab}  {terminal_title}"
 # 新しいタブの名前を尋ねない（⌘T ですぐ作る。名前は後から prefix+shift+t で付けられる）
 prompt_new_tab_name = false
-# タブの列の右端に、背景の絵の題名と作者を出す（term-bg が書く。無い機械では何も出ない）
-tab_bar_right = [{ type = "command", command = "cat ~/.local/state/term-bg/label", interval_seconds = 5, timeout_seconds = 2 }]
 # サイドバーは最初から細い帯に畳む（状態の丸だけ残る）。⌘B（prefix+b）で開け閉めする
 sidebar_start_collapsed = true
 sidebar_collapsed_mode = "compact"

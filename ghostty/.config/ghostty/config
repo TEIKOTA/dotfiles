@@ -2,7 +2,8 @@
 # 開いたらすぐ herdr に入る（前の作業に戻る）。herdr が無い Mac では普通の zsh
 # （ログインシェルを通すのは、Homebrew の /opt/homebrew/bin を PATH に入れるため）
 # 上から出すターミナル（quick terminal）はやめた: 起動時のコマンドがそちらにも効き、同じ herdr の作業につながってしまうため
-command = /bin/zsh -lc 'command -v herdr >/dev/null && exec herdr || exec zsh -l'
+# その前に、背景の人物を下から飛び上がらせる（term-bg パッケージ。無ければ何もしない）
+command = /bin/zsh -lc 'f=~/.local/share/term-bg/intro.py; [ -e $f ] && python3 $f; command -v herdr >/dev/null && exec herdr || exec zsh -l'
 
 # 配色（macOS の外観に合わせてダーク/ライトを自動で切り替え。nvim の github-nvim-theme と同じ背景にそろえる）
 # GitHub Default をもとに、背景を少し灰色に寄せ、弱い色を 4.5:1 以上に直したもの（themes/ にある。根拠は各ファイルの冒頭）
@@ -19,6 +20,9 @@ font-size = 18
 
 # 背景は透過させない（後ろが透けると実際のコントラストが下がり、場所ごとにまだらになる）
 background-opacity = 1
+# 背景の絵は右上に置き、窓の形が変わっても右側の構図が切れないようにする（画像は themes/ の各ファイルで指定）
+background-image-fit = cover
+background-image-position = top-right
 
 # 行間を 10% 広げる（以前 ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty に書いていた設定を引き継いだ）
 adjust-cell-height = 10%
@@ -99,6 +103,8 @@ confirm-close-surface = false
 keybind = super+b=text:\x11b
 # ⌘U: Claude の利用上限（5h と 7d）を画面の中央に出す（herdr のプラグイン dotfiles.usage）
 keybind = super+u=text:\x11u
+# ⌘I: 背景の絵を別のものに替える（herdr から term-bg next を動かす）
+keybind = super+i=text:\x11i
 # ⌘J: いちばん手が要るエージェント（返事待ち・終わったもの）へ飛ぶ。⌘K / ⌘⇧K: 一覧の次 / 前のエージェントへ。手元と ssh 先をまたぐ
 keybind = super+j=text:\x11\x1b1
 keybind = super+k=text:\x11.

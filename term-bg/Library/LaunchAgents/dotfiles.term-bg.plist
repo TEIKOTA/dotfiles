@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>dotfiles.term-bg</string>
+	<!-- 毎時 00 分と 30 分に、背景の絵を替える -->
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/zsh</string>
+		<string>-lc</string>
+		<string>exec python3 "$HOME/.local/bin/term-bg" next</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict><key>Minute</key><integer>0</integer></dict>
+		<dict><key>Minute</key><integer>30</integer></dict>
+	</array>
+</dict>
+</plist>

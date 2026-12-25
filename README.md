@@ -1,5 +1,9 @@
 # dotfiles
 
+This is my dotfiles.
+
+![ターミナルを開くと、半紙を持った人物が下から飛び上がって右上に収まる](docs/images/launch.webp)
+
 自分が使っている macOS（Apple Silicon）の環境です。設定ファイルは [GNU Stow](https://www.gnu.org/software/stow/) でホームへリンクし、アプリと CLI は [Brewfile](Brewfile) で入れます。決めたことと理由は [docs/DESIGN.md](docs/DESIGN.md) にあります。
 
 ## 使っているもの
@@ -32,7 +36,18 @@
 | Ctrl+Q → w → j / k → Enter | 手元と ssh 先を行き来する |
 | ⌘B | サイドバーを開け閉めする |
 | ⌘U | Claude の利用上限を見る |
+| ⌘I | 背景の絵を替える |
 | Ctrl+Q | herdr のプレフィックス |
+
+## 背景の絵
+
+人物が持っている半紙の絵は、ターミナルを開いたときと、毎時 00 分・30 分に替わる。絵は著作権の切れた名画 650 点で、[term-art](https://github.com/TEIKOTA/term-art) から数枚ずつ取ってくる。題名と作者はタブの列の右端に出る。
+
+```sh
+term-bg              # 今の絵の題名・作者・流派
+term-bg open         # 元の絵をブラウザで開く
+term-bg add 絵.jpg    # 自分の画像を足す
+```
 
 ## 新しい Mac に入れる
 
@@ -79,6 +94,7 @@ dotfiles
 │   # ホームへリンクするもの（中身はホームからの相対パス。1 フォルダが stow の 1 パッケージ）
 ├── zsh/               # .zshenv, .zprofile, .zshrc, 用途ごとの設定
 ├── ghostty/           # ターミナルの設定と配色
+├── term-bg/           # 背景の人物と、その絵を替えるコマンド
 ├── herdr/             # タブと分割の設定。plugins/ に自作の 2 つ
 │                      #   tab-numbers: タブの番号 / usage: Claude の利用上限
 ├── nvim/              # init.lua, lua/config/（基本）, lua/plugins/（プラグインごと）

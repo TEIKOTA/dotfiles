@@ -60,6 +60,12 @@ if [ -e "$HOME/Library/LaunchAgents/dotfiles.lopen-receiver.plist" ]; then
   launchctl print "gui/$(id -u)/dotfiles.lopen-receiver" >/dev/null 2>&1 ||
     launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/dotfiles.lopen-receiver.plist"
 fi
+# 背景の絵を毎時 00 分と 30 分に替える
+if [ -e "$HOME/Library/LaunchAgents/dotfiles.term-bg.plist" ]; then
+  launchctl print "gui/$(id -u)/dotfiles.term-bg" >/dev/null 2>&1 ||
+    launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/dotfiles.term-bg.plist"
+  "$HOME/.local/bin/term-bg" next || echo "背景の絵を取れなかった。あとで term-bg next を実行する"
+fi
 # git config --global の書き込み先（その Mac だけの設定の置き場）。共通設定は ~/.config/git/config
 [ -e "$HOME/.gitconfig" ] || : >"$HOME/.gitconfig"
 

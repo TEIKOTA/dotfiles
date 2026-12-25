@@ -24,3 +24,6 @@ cursor-color = #0969da
 cursor-text = #3c9cff
 selection-background = #1f2328
 selection-foreground = #ffffff
+
+# 背景の絵（term-bg が張り替える。無ければ無地のまま）
+background-image = ~/.local/state/term-bg/current/final-light.png

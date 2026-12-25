@@ -20,7 +20,7 @@ jobs:
         run: |
           git ls-files '*.sh' .githooks | xargs -n1 bash -n
           git ls-files '*.zsh' 'zsh/.z*' | xargs -n1 zsh -n
-          git ls-files '*.py' lopen-receiver/.local/libexec | xargs -n1 python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())'
+          git ls-files '*.py' lopen-receiver/.local/libexec term-bg/.local/bin | xargs -n1 python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())'
 
       - name: リンク
         run: |

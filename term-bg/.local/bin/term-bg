@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Ghostty の背景で、人物が持つ半紙の絵を替える。絵は github.com/TEIKOTA/term-art にあり、手元には数枚だけ置いて裏で補充する。
+
+  term-bg              今の絵の題名と作者
+  term-bg next         次の絵に替える（⌘I。毎時 00 分と 30 分にも自動で動く）
+  term-bg open         今の絵の、元の画像のページを開く
+  term-bg add 絵.jpg   自分の画像を足す（墨の濃淡に変える。名前はファイル名）
+  term-bg rm 名前      足した画像を外す
+  term-bg own          足した画像の一覧
+"""
+import contextlib, fcntl, json, os, random, re, shutil, signal, subprocess, sys, tempfile, time, unicodedata, urllib.request
+
+SHARE = os.path.expanduser("~/.local/share/term-bg")   # 部品と、紙に刷るスクリプト
+STATE = os.path.expanduser("~/.local/state/term-bg")   # 仕上げた絵・一覧・状態（消しても作り直される）
+OWN = f"{SHARE}/own"                                    # 自分の絵
+URL = "https://raw.githubusercontent.com/TEIKOTA/term-art/main"
+STOCK = 5                                              # 先に仕上げておく枚数
+OWN_RATE = .05                                         # 自分の画像が選ばれる割合
+os.environ["PATH"] += ":/opt/homebrew/bin:" + os.path.expanduser("~/.local/bin")   # launchd から動くとき用
+
+
+@contextlib.contextmanager
+def lock(name, wait=True):
+    os.makedirs(f"{STATE}/ready", exist_ok=True)
+    with open(f"{STATE}/{name}.lock", "w") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+
+
+def load():
+    """queue = まだ出していない絵、used = 出した絵（古い順。最後が今の絵）、past = 最近選んだもの"""
+    try:
+        s = json.load(open(f"{STATE}/state.json"))
+    except (OSError, ValueError):
+        s = {"queue": [], "used": [], "past": []}
+    ok = lambda i: os.path.exists(f"{STATE}/ready/{i}/info.json")
+    s["queue"], s["used"] = [i for i in s["queue"] if ok(i)], [i for i in s["used"] if ok(i)]
+    return s
+
+
+def save(s):
+    with open(f"{STATE}/state.new", "w") as f:
+        json.dump(s, f, ensure_ascii=False)
+    os.replace(f"{STATE}/state.new", f"{STATE}/state.json")
+
+
+def info(i):
+    return json.load(open(f"{STATE}/ready/{i}/info.json"))
+
+
+def label(a):
+    return a["title"] + (f" / {a['artist']}" if a.get("artist") else "") + (f"（{a['year']}）" if a.get("year") else "")
+
+
+def short(a, width=24):
+    """タブの列に出す短い札: 題名（長ければ切る）と作者の姓"""
+    cells = lambda t: sum(2 if unicodedata.east_asian_width(c) in "WFA" else 1 for c in t)
+    who = a.get("artist", ""); who = who.split("・")[-1] if "・" in who else who.split(" ")[-1]
+    t = re.sub(r"\s*[(（].*[)）]$", "", a["title"])
+    if cells(t) > width:
+        while cells(t) > width - 1:
+            t = t[:-1]
+        t = t.rstrip() + "…"
+    return t + (f" / {who}" if who else "")
+
+
+def own():
+    files = [f"{OWN}/{f}" for f in sorted(os.listdir(OWN)) if f.endswith((".png", ".jpg"))] if os.path.isdir(OWN) else []
+    return {unicodedata.normalize("NFC", os.path.splitext(os.path.basename(f))[0]): f for f in files}
+
+
+def fetch(path):
+    with urllib.request.urlopen(f"{URL}/{path}", timeout=15) as r:
+        return r.read()
+
+
+def catalog():
+    """絵の一覧。1 日 1 回だけ取り直し、取れなければ手元のものを使う"""
+    p = f"{STATE}/art.json"
+    if not os.path.exists(p) or time.time() - os.path.getmtime(p) > 86400:
+        try:
+            data = fetch("art.json"); json.loads(data)
+            with open(p + ".new", "wb") as f:
+                f.write(data)
+            os.replace(p + ".new", p)
+        except (OSError, ValueError):
+            pass
+    return json.load(open(p)) if os.path.exists(p) else []
+
+
+def finish(src, a):
+    """絵を紙に刷り込んで、ready/ に置く"""
+    with tempfile.TemporaryDirectory(dir=STATE) as t:
+        subprocess.run(["uv", "run", "-q", "--with", "numpy", "--with", "pillow", "python", f"{SHARE}/compose.py", src, f"{t}/out"], check=True)
+        with open(f"{t}/out/info.json", "w") as f:
+            json.dump(a, f, ensure_ascii=False)
+        shutil.rmtree(f"{STATE}/ready/{a['id']}", ignore_errors=True)
+        os.rename(f"{t}/out", f"{STATE}/ready/{a['id']}")
+
+
+def refill():
+    with lock("refill", wait=False) as mine:
+        if not mine:
+            return
+        while True:
+            with lock("state"):
+                s = load()
+            if len(s["queue"]) >= STOCK:
+                break
+            busy = set(s["queue"] + s["used"] + s["past"])
+            art, mine_ = catalog(), own()
+            free = [a for a in art if a["id"] not in busy] or [a for a in art if a["id"] not in s["queue"] + s["used"]]
+            names = [n for n in mine_ if n not in s["queue"] + s["used"]]
+            if names and (not free or random.random() < OWN_RATE):
+                n = random.choice(names); src, a = mine_[n], {"id": n, "title": n}
+            elif free:
+                a = random.choice(free); src = f"{STATE}/next.jpg"
+                with open(src, "wb") as f:
+                    f.write(fetch(f"ink/{a['id']}.jpg"))
+            else:
+                break
+            finish(src, a)
+            with lock("state"):
+                s = load(); s["queue"].append(a["id"]); s["past"] = (s["past"] + [a["id"]])[-300:]
+                old, s["used"] = s["used"][:-2], s["used"][-2:]   # 補充できた分だけ、出し終えた絵を片付ける
+                save(s)
+            for i in old:
+                shutil.rmtree(f"{STATE}/ready/{i}", ignore_errors=True)
+
+
+def refill_later():
+    subprocess.Popen([sys.executable, os.path.realpath(__file__), "refill"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                     stderr=open(f"{STATE}/error.log", "w"), start_new_session=True)
+
+
+def advance():
+    """次の絵を「今の絵」にする。補充が間に合わない・ネットが無いときは、手元の絵を順に使い回す"""
+    with lock("state"):
+        s = load()
+        if s["queue"]:
+            i = s["queue"].pop(0)
+        elif s["used"]:
+            i = s["used"].pop(0)
+        else:
+            return None
+        s["used"].append(i); save(s)
+        tmp = f"{STATE}/current.new"
+        if os.path.lexists(tmp):
+            os.remove(tmp)
+        os.symlink(f"ready/{i}", tmp); os.replace(tmp, f"{STATE}/current")
+        with open(f"{STATE}/label", "w") as f:           # herdr のタブの列の右端に出す
+            f.write(short(info(i)) + "\n")
+    return i
+
+
+def reload_ghostty():
+    """設定の読み直しの合図（SIGUSR2）を送ると、背景画像も読み直される"""
+    # -a: 自分を開いている Ghostty も含める（macOS の pgrep は、既定で自分の親を除く）
+    for p in subprocess.run(["pgrep", "-a", "-x", "ghostty"], capture_output=True, text=True).stdout.split():
+        with contextlib.suppress(OSError):
+            os.kill(int(p), signal.SIGUSR2)
+
+
+def current():
+    with lock("state"):
+        s = load()
+    return info(s["used"][-1]) if s["used"] else sys.exit("まだ絵がない（term-bg next で用意する）")
+
+
+def add(files):
+    os.makedirs(OWN, exist_ok=True)
+    for f in files:
+        if not os.path.isfile(f):
+            sys.exit(f"ファイルが無い: {f}")
+        name = unicodedata.normalize("NFC", os.path.splitext(os.path.basename(f))[0]).strip(". ")
+        with tempfile.TemporaryDirectory() as t:         # HEIC なども読めるように、先に JPEG にする
+            r = subprocess.run(["sips", "-s", "format", "jpeg", "-Z", "1600", f, "--out", f"{t}/a.jpg"], capture_output=True)
+            if r.returncode or not os.path.exists(f"{t}/a.jpg"):
+                sys.exit(f"画像として読めない: {f}")
+            subprocess.run(["uv", "run", "-q", "--with", "opencv-python-headless", "--with", "numpy", "python", f"{SHARE}/ink.py", f"{t}/a.jpg", f"{OWN}/{name}.jpg"], check=True)
+        finish(f"{OWN}/{name}.jpg", {"id": name, "title": name})
+        with lock("state"):
+            s = load(); s["used"] = [i for i in s["used"] if i != name]; s["queue"] = [name] + [i for i in s["queue"] if i != name]; save(s)
+        print(f"足した: {name}（次の ⌘I で出る）")
+
+
+def rm(names):
+    for n in names:
+        n = unicodedata.normalize("NFC", n)
+        if not os.path.exists(f"{OWN}/{n}.jpg"):
+            sys.exit(f"足した画像に無い: {n}（一覧は term-bg own）")
+        os.remove(f"{OWN}/{n}.jpg")
+        with lock("state"):
+            s = load(); s["queue"] = [i for i in s["queue"] if i != n]; save(s)
+        print("外した:", n)
+
+
+a = sys.argv[1:]
+if not a:
+    c = current(); print(label(c))
+    for k, v in (("国", c.get("country")), ("流派", "、".join(c.get("movement") or [])), ("題材", "、".join(c.get("genre") or [])), ("元の画像", c.get("source"))):
+        if v:
+            print(f"  {k}: {v}")
+elif a == ["next"] or a == ["advance"]:                  # advance は intro.py 用（合図は送らない）
+    if advance() is None:
+        refill(); advance()
+    if a == ["next"]:
+        reload_ghostty()
+    refill_later()
+elif a == ["refill"]:
+    refill()
+elif a == ["open"]:
+    c = current(); subprocess.run(["open", c["source"]]) if c.get("source") else print("元の画像のページはない:", c["title"])
+elif a[0] == "add" and len(a) > 1:
+    add(a[1:])
+elif a[0] == "rm" and len(a) > 1:
+    rm(a[1:])
+elif a == ["own"]:
+    print("\n".join(own()))
+else:
+    print(__doc__.strip())

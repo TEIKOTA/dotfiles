@@ -1,5 +1,5 @@
 """半紙用の絵（1 枚）を、人物が持つ紙に刷り込んで背景画像にする。
-使い方: compose.py <絵> <出力先フォルダ>
+使い方: compose.py <絵> <出力先フォルダ>（絵を - にすると白紙のまま）
 出力: final-{dark,light}.png = 背景用 / person-{dark,light}.png = 人物だけ（透過。intro.py が動かす）
 parts/ = 共通の部品（scene = 名前の模様、paper = 白紙を持った人物、hand = 指、alpha = 人物の形）
 """
@@ -27,7 +27,7 @@ def on_paper(ink, size):
 
 def main(src, out):
     paper, hand, alpha = part("paper"), part("hand"), part("alpha")[..., None]
-    ink = on_paper(Image.open(src).convert("L"), paper.shape[::-1])
+    ink = on_paper(Image.new("L", (400, 590), 255) if src == "-" else Image.open(src).convert("L"), paper.shape[::-1])
     photo = paper * (1 - P["density"] * (1 - ink) * (1 - hand))     # 紙の影と光を通し、指は手前に残す
     g = (np.clip((photo - .06) / .84, 0, 1) ** .9)[..., None]
     x, y = P["x"] - P["margin"], P["y"] - P["margin"]

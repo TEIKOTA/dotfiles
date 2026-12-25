@@ -27,6 +27,10 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 
+# herdr: Claude Code に画像の縮小版を出させる。Claude Code は端末の名前で対応を判断し、herdr の中では Ghostty だと分からない。
+# herdr は画像の命令を Ghostty へ通すので、強制してよい。通せない端末では四角が並ぶため、herdr の中だけに限る
+[[ $HERDR_ENV == 1 ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+
 # herdr: タブの名前を「[番号] プロジェクト名」にする。
 # 番号は並び順（⌘1〜⌘9 で移るときの番号）。プロジェクト名は git のリポジトリ名（git の外ならフォルダ名、ホームなら ~）。
 # フォルダを移ったとき（chpwd）に、このタブの名前を今のプロジェクト名にする。書き換えるのは、名前が番号のままか、

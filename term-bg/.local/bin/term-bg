@@ -146,15 +146,27 @@ def advance():
         elif s["used"]:
             i = s["used"].pop(0)
         else:
+            blank()
             return None
         s["used"].append(i); save(s)
-        tmp = f"{STATE}/current.new"
-        if os.path.lexists(tmp):
-            os.remove(tmp)
-        os.symlink(f"ready/{i}", tmp); os.replace(tmp, f"{STATE}/current")
-        with open(f"{STATE}/label", "w") as f:           # herdr のタブの列の右端に出す
-            f.write(short(info(i)) + "\n")
+        show(i, short(info(i)))
     return i
+
+
+def show(i, text):
+    tmp = f"{STATE}/current.new"
+    if os.path.lexists(tmp):
+        os.remove(tmp)
+    os.symlink(f"ready/{i}", tmp); os.replace(tmp, f"{STATE}/current")
+    with open(f"{STATE}/label", "w") as f:               # herdr のタブの列の右端に出す
+        f.write(text + "\n" if text else "")
+
+
+def blank():
+    """絵が 1 枚も無いとき（入れた直後など）は、白い半紙を持たせておく"""
+    if not os.path.exists(f"{STATE}/ready/.blank/info.json"):
+        finish("-", {"id": ".blank", "title": ""})
+    show(".blank", "")
 
 
 def reload_ghostty():
@@ -206,10 +218,11 @@ if not a:
         if v:
             print(f"  {k}: {v}")
 elif a == ["next"] or a == ["advance"]:                  # advance は intro.py 用（合図は送らない）
-    if advance() is None:
-        refill(); advance()
+    got = advance()
     if a == ["next"]:
-        reload_ghostty()
+        reload_ghostty()                                 # 絵が無ければ、ここで白い半紙が出る
+        if got is None:
+            refill(); advance(); reload_ghostty()
     refill_later()
 elif a == ["refill"]:
     refill()

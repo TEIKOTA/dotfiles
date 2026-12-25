@@ -2,7 +2,9 @@
 
 This is my dotfiles.
 
-![ターミナルを開くと、半紙を持った人物が下から飛び上がって右上に収まる](docs/images/launch.webp)
+![ターミナルを開くと、半紙を持った人物が下から飛び上がって右上に収まり、半紙の絵が名画に替わっていく](docs/images/launch.webp)
+
+<sub>見やすいように、背景は実際より濃くしています。</sub>
 
 自分が使っている macOS（Apple Silicon）の環境です。設定ファイルは [GNU Stow](https://www.gnu.org/software/stow/) でホームへリンクし、アプリと CLI は [Brewfile](Brewfile) で入れます。決めたことと理由は [docs/DESIGN.md](docs/DESIGN.md) にあります。
 

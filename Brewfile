@@ -48,7 +48,12 @@ brew "rclone"
 brew "supabase/tap/supabase"
 brew "cloudflared"
 cask "orbstack"
-cask "tailscale-app"
+# 遠隔で使う Mac は、ログイン前からつながる tailscaled を使う（docs/DESIGN.md）。アプリ版と両方は入れない
+if File.exist?("/Library/LaunchDaemons/com.tailscale.tailscaled.plist")
+  brew "tailscale"
+else
+  cask "tailscale-app"
+end
 
 # --- G7 AI・開発補助 ---
 brew "rtk"

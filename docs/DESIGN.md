@@ -57,6 +57,15 @@
 - **飛び上がる動き**: Ghostty の背景画像は動かせないので、開いた直後だけ kitty の画像命令で同じ絵を上に描いて動かし、着地したら消す（`intro.py`）。
 - **絵の切り替え**: リンクを張り替えて Ghostty に SIGUSR2 を送ると、設定と一緒に背景画像も読み直される（Ghostty 1.3.1）。
 
+## 遠隔で使う Mac（Tailscale）
+
+- 画面の前に人がいない Mac は、Tailscale のアプリではなく `tailscaled` を使う。アプリ版はログインした後にしか動かず、画面の許可を待って止まることがある（再起動の後、3 時間つながらなかった）。
+- 入れ方: アプリを消してから `brew install --formula tailscale`、`sudo /opt/homebrew/opt/tailscale/bin/tailscaled install-system-daemon`、`sudo tailscale up --accept-routes --operator=$USER`。画面の前にいるときに行う（途中で接続が切れる）。
+- `tailscaled` は `/usr/local/bin` に写したものが動く。brew で新しくしたら、`install-system-daemon` をもう一度実行する。
+- 管理画面で、その機械のキーの期限を無効にする。
+- 再起動は `sudo shutdown -r now`。メニューからだと、アプリの確認で止まることがある。
+- FileVault がオンだと、起動の途中でパスワードを待つので、遠隔では戻れない。
+
 ## ssh 先のファイルを手元で開く（lopen）
 
 - ssh 先で `open foo.pdf` と打つと手元の Preview で、HTML と URL は手元のブラウザで開く。`pbcopy` は手元のクリップボードに入る。

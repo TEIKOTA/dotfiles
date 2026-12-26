@@ -5,14 +5,15 @@ ssh 先の open・pbcopy・lopen が、ssh の RemoteForward で作った通路�
 1 接続で 1 件。1 行目が JSON の見出し、続けて size バイトの中身。返すのは "ok …\n" か "error <理由>\n"。
 
   kind=file  {"kind":"file","host":"myserver","path":"/Users/me/x/fig.pdf","size":1234,"open":true}
-             ~/Library/Caches/lopen/<ホスト名>/<相手のフルパス> に保存し、Preview で開く。同じファイルは同じ場所に
-             上書きするので、開いたままの Preview は書き換わった内容を読み直す
+             ~/Library/Caches/lopen/<ホスト名>/<相手のフルパス> に保存して開く（PDF と画像は Preview、ほかは既定のアプリ）。
+             同じファイルは同じ場所に上書きするので、開いたままの Preview は書き換わった内容を読み直す
   kind=url   {"kind":"url","size":N} + URL。手元の既定のブラウザで開く。localhost の URL なら、届いた ssh の接続に
              同じ番号のポート（ふさがっていれば空いている番号）を足してから開く
   kind=copy  {"kind":"copy","size":N} + 文字。手元のクリップボードに入れる
 
-ssh 先の誰かがこの通路を使えても手元が操作されないよう、ファイルは PDF と画像だけ、URL は http/https だけを受け取り、
-保存先はキャッシュのフォルダの中だけに限る（.app や .command などは開かない）。手元から ssh 先へ渡すもの（手元の
+ssh 先の誰かがこの通路を使えても手元が操作されないよう、ファイルは見るだけの種類（ALLOWED）だけ、URL は http/https だけを受け取り、
+保存先はキャッシュのフォルダの中だけに限る（.app や .command、マクロ入りの .xlsm などは開かない）。HTML の中の JavaScript は動くが、ブラウザが手元のほかのファイルを
+読ませない。手元から ssh 先へ渡すもの（手元の
 クリップボードを読むなど）は作らない。
 """
 from __future__ import annotations  # macOS 標準の python3（3.9）でも str | None などを書けるように
@@ -32,7 +33,9 @@ from urllib.parse import urlsplit, urlunsplit
 STATE = Path.home() / ".local/state/lopen"
 SOCK = STATE / "lopen.sock"
 CACHE = Path.home() / "Library/Caches/lopen"
-ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".tif", ".tiff", ".bmp", ".webp", ".heic"}
+PREVIEW = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".tif", ".tiff", ".bmp", ".webp", ".heic"}
+# 増やすときは、ssh 先の open の一覧にも足す
+ALLOWED = PREVIEW | {".html", ".htm", ".svg", ".mp4", ".mov", ".m4v", ".mp3", ".m4a", ".wav", ".docx", ".xlsx", ".pptx", ".csv"}
 MAX_SIZE = 1 << 30  # 1 GiB
 MAX_TEXT = 16 << 20  # URL・クリップボードの文字は 16 MiB まで
 MAX_HEADER = 8192
@@ -50,7 +53,7 @@ def destination(host: str, remote_path: str) -> Path:
     if not parts or ".." in parts or any("\0" in p for p in parts):
         raise ValueError("パスが不正")
     if Path(parts[-1]).suffix.lower() not in ALLOWED:
-        raise ValueError("PDF と画像しか開かない: " + parts[-1])
+        raise ValueError("開けない種類: " + parts[-1])
     base = (CACHE / host).resolve()
     dest = (base / Path(*parts)).resolve()
     if base not in dest.parents:
@@ -167,7 +170,8 @@ class Handler(socketserver.StreamRequestHandler):
                 os.unlink(tmp)
                 raise
             if head.get("open", True):
-                subprocess.run(["/usr/bin/open", "-a", "Preview", str(dest)], check=False)
+                app = ["-a", "Preview"] if dest.suffix.lower() in PREVIEW else []
+                subprocess.run(["/usr/bin/open", *app, str(dest)], check=False)
             self.wfile.write(f"ok {dest}\n".encode())
         except Exception as e:  # 相手に理由を返して、受け取り役自体は止めない
             try:

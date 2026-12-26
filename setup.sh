@@ -53,6 +53,8 @@ if command -v herdr >/dev/null 2>&1; then
   herdr plugin link "$HOME/.config/herdr/plugins/tab-numbers" >/dev/null && echo "herdr: プラグイン tab-numbers を登録"
   # ⌘U で Claude の利用上限を出すプラグイン
   herdr plugin link "$HOME/.config/herdr/plugins/usage" >/dev/null && echo "herdr: プラグイン usage を登録"
+  # localhost のリンクを、その画面がある機械の open で開くプラグイン
+  herdr plugin link "$HOME/.config/herdr/plugins/links" >/dev/null && echo "herdr: プラグイン links を登録"
 fi
 # lopen の受け取り役（ssh 先のファイルを手元の Preview で開く）を、ログイン中ずっと動かす
 # （lopen-receiver を入れないマシン = packages.local で外したマシンでは何もしない）

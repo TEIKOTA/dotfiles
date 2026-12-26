@@ -87,7 +87,7 @@ echo "== herdr のプラグイン"
 if ! command -v herdr >/dev/null 2>&1; then
   ok "herdr がない（入れたら確認する）"
 else
-  for p in tab-numbers usage; do
+  for p in tab-numbers usage links; do
     if grep -q "\"plugin_id\": \"dotfiles.$p\"" "$HOME/.config/herdr/plugins.json" 2>/dev/null; then
       ok "dotfiles.$p"
     else

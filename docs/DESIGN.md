@@ -59,11 +59,14 @@
 
 ## ssh 先のファイルを手元で開く（lopen）
 
-- ssh 先で `open foo.pdf` と打つと手元の Preview で、URL は手元のブラウザで開く。`pbcopy` は手元のクリップボードに入る。
+- ssh 先で `open foo.pdf` と打つと手元の Preview で、HTML と URL は手元のブラウザで開く。`pbcopy` は手元のクリップボードに入る。
 - ssh の `RemoteForward` で作ったソケットを通す。端末の画面を通さないので、tmux や herdr、Claude Code の中からでも動く。
-- ssh 先から手元を操作されないよう、受け取るのは PDF・画像・http(s) の URL・クリップボードの文字だけにし、保存先もキャッシュの中に限る。
+- ssh 先から手元を操作されないよう、受け取るのは見るだけの種類のファイル（HTML・PDF・画像・動画・Office など）・http(s) の URL・クリップボードの文字だけにし、保存先もキャッシュの中に限る。
 - 通路が無いときや、オプション付き・フォルダなどは、本物の `open` / `pbcopy` にそのまま渡す。
 - ssh 先の sshd に `StreamLocalBindUnlink yes` が要る（切れた接続のソケットが残ると、次につなげない）。
+- HTML は 1 ファイルだけを送る。隣の画像や CSS を読むものは崩れるので、ssh 先でサーバーを立てて `open http://localhost:…` で見る。
+- 画面の中の `localhost` のリンクは、herdr のプラグイン（links）がその画面のある機械の `open` に渡すので、ssh 先のものもクリックで開く。
+- 手元の画像を ssh 先の Claude Code に渡すのは herdr の機能（`Ctrl+V` か、画像ファイルのドラッグ。16MB まで）。
 - mosh は最初の ssh を閉じるので使えない。
 - やめた案: ssh 先をマウントする（ファイルの変化が伝わりにくい）、端末の中に PDF を描く（横に並べて読めない）。
 

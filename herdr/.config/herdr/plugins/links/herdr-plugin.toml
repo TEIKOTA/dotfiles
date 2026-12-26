@@ -1,0 +1,22 @@
+# 画面の中の localhost の URL をクリックしたとき、その画面がある機械の open で開くプラグイン。
+# ssh 先の画面なら、~/.local/bin/open（lopen）が手元から同じポートへつないでから、手元のブラウザで開く。
+# これが無いと、herdr は手元の localhost を開こうとして、つながらない。手元の画面では、ふつうに開くだけ。
+# 登録（マシンごとに 1 回）: herdr plugin link ~/.config/herdr/plugins/links
+id = "dotfiles.links"
+name = "Localhost links"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Open localhost links from the machine that owns the pane"
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "open"
+title = "Open clicked link"
+contexts = ["global"]
+command = ["zsh", "-f", "open.zsh"]
+
+[[link_handlers]]
+id = "localhost"
+title = "Open localhost"
+pattern = "^https?://(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)([:/?#]|$)"
+action = "open"

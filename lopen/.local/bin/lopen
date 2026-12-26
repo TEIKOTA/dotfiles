@@ -1,7 +1,7 @@
 #!/bin/zsh -f
 # ssh 先から、手元の Mac に頼む。ふだんは open・pbcopy の代わり（同じフォルダ）が使う。
-#   lopen FILE...       手元の Preview で開く（PDF と画像だけ）
-#   lopen -w FILE       開いたあとも見張り、書き換わるたびに送り直す（Preview が読み直す）。Ctrl+C で終わる
+#   lopen FILE...       手元で開く（PDF と画像は Preview、HTML はブラウザ。種類は open の一覧と同じ）
+#   lopen -w FILE       開いたあとも見張り、書き換わるたびに送り直す（Preview は自動で読み直す。ブラウザは ⌘R）。Ctrl+C で終わる
 #   lopen --url URL...  手元のブラウザで開く。localhost の URL は、手元から同じポートへつないでから開く
 #   lopen --copy        標準入力を手元のクリップボードに入れる
 #   lopen --check       手元への通路が使えるかだけ確かめる（使えれば終了コード 0）

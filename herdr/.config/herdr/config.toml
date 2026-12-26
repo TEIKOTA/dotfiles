@@ -117,6 +117,14 @@ agent_panel_sort = "priority"
 [ui.sidebar.agents]
 rows = [["state_icon", "tab", "agent"], ["terminal_title_stripped"]]
 
+# 見ていないタブのエージェントが終わった・返事待ちになったら、Ghostty に頼んで macOS の通知を出す（既定は音だけ）
+[ui.toast]
+delivery = "terminal"
+
+# ssh 先の機械へは、herdr 専用の接続を作らず普通の ssh でつなぐ（~/.ssh/config.local の ControlMaster に相乗りする）。
+# 接続が 2 本あると lopen の通路（RemoteForward）を取り合い、片方が閉じたときに、ssh 先の open・pbcopy が手元に届かなくなる
+[remote]
+manage_ssh_config = false
 
 [experimental]
 # 日本語入力のままプレフィックスを押しても、続くキー（v や c）が変換中の文字にならないよう、

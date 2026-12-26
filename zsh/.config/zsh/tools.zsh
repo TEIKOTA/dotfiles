@@ -30,6 +30,8 @@ esac
 # herdr: Claude Code に画像の縮小版を出させる。Claude Code は端末の名前で対応を判断し、herdr の中では Ghostty だと分からない。
 # herdr は画像の命令を Ghostty へ通すので、強制してよい。通せない端末では四角が並ぶため、herdr の中だけに限る
 [[ $HERDR_ENV == 1 ]] && export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+# 取り消し線も同じ理由（無いと ~~ が記号のまま出る）
+[[ $HERDR_ENV == 1 ]] && export CLAUDE_CODE_FORCE_STRIKETHROUGH=1
 
 # Claude Code の色（自動）は、起動時に端末へ背景の色を聞いて決め、返事が無いと暗い画面用になる。herdr が画面を開く前に
 # 会話を戻したとき（Mac の再起動の後など）は返事が無いので、そのときだけ使う手がかりとして「明るい背景」を渡す

@@ -73,6 +73,7 @@
 - ssh 先から手元を操作されないよう、受け取るのは見るだけの種類のファイル（HTML・PDF・画像・動画・Office など）・http(s) の URL・クリップボードの文字だけにし、保存先もキャッシュの中に限る。
 - 通路が無いときや、オプション付き・フォルダなどは、本物の `open` / `pbcopy` にそのまま渡す。
 - ssh 先の sshd に `StreamLocalBindUnlink yes` が要る（切れた接続のソケットが残ると、次につなげない）。
+- 通路は接続 1 本につき 1 つ。同じ機械へ 2 本つなぐと取り合いになるので、herdr にも普通の ssh を使わせ（`manage_ssh_config = false`）、1 本に相乗りさせる。代わりに `herdr machine reconnect` は使えない（鍵でつなぐので困らない）。
 - HTML は 1 ファイルだけを送る。隣の画像や CSS を読むものは崩れるので、ssh 先でサーバーを立てて `open http://localhost:…` で見る。
 - 画面の中の `localhost` のリンクは、herdr のプラグイン（links）がその画面のある機械の `open` に渡すので、ssh 先のものもクリックで開く。
 - 手元の画像を ssh 先の Claude Code に渡すのは herdr の機能（`Ctrl+V` か、画像ファイルのドラッグ。16MB まで）。

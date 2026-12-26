@@ -7,7 +7,7 @@
 # - ~/.claude/settings.jsonからeffortを取得しない
 # - macOS標準のBash 3.2で動作する
 #
-# 5h / 7d の利用上限は herdr のサイドバーへ送る（下の「レートリミット」）。
+# 5h / 7d の利用上限は、herdr の中では ⌘U で出す（下の「レートリミット」）。
 
 input=$(cat)
 NOW=$(date +%s)

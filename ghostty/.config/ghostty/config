@@ -32,27 +32,12 @@ copy-on-select = true
 # 選んでコピーするたびに「コピーしました」を出さない（選ぶだけでコピーするので、毎回出ると邪魔）
 app-notifications = no-clipboard-copy
 
-# 非アクティブな分割パネルを少し暗くする
-# どのパネルがアクティブかが一目でわかる
-unfocused-split-opacity = 0.85
-
-# コマンド完了通知（5秒以上かかったコマンドの完了時に通知）
-# Claude Codeの長時間タスクを待つときに必須
-notify-on-command-finish = unfocused
-notify-on-command-finish-after = 5s
+# 分割・完了の通知・シェル統合・ssh 先への端末の定義は、ここでは設定しない。Ghostty が動かすのは herdr だけで、
+# 中のシェルには届かない（通知は herdr の [ui.toast]。herdr の中の端末名は xterm-256color なので ssh 先でも困らない）
 
 # ウィンドウを復元しない（起動すると 1 枚だけ開く）。タブ・分割・中身は herdr が残すので、Ghostty で復元する意味がない。
 # 復元すると、戻ったウィンドウが 1 枚ずつ同じ herdr につながり、同じ中身を映すウィンドウが知らないうちに増えていた
 window-save-state = never
-
-# シェル統合を有効にする（デフォルトで有効だが明示しておくと安心）
-# Cmd+Shift+↑/↓でプロンプト間をジャンプできるようになる
-shell-integration = detect
-
-# ssh 先に Ghostty の端末の定義（xterm-ghostty の terminfo）が無いと、Delete で空白が入る・行の編集が崩れる
-# ことがある。ssh するときに定義を自動で入れ、入れられなければ xterm-256color を名乗る
-# （シェル統合が ssh コマンドを包んで行う。入れる先は接続先の ~/.terminfo）
-shell-integration-features = ssh-env,ssh-terminfo
 
 # 余白を少し広げて上下左右に均等に配り、隣の行の背景色で塗る
 # nvim を開いたとき、余白も nvim と同じ色になる

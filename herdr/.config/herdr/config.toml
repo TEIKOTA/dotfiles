@@ -118,9 +118,8 @@ agent_panel_sort = "priority"
 # エージェント欄の 1 件の表示: 1 行目に状態とタブ名（「[2] dotfiles」）とエージェント名、2 行目にいまの作業内容
 # （Claude Code などが端末のタイトルに出す文字）。ワークスペースは 1 つしか使わないので出さない
 [ui.sidebar.agents]
-# ssh 先のものだけ、番号の前に機械の名前を付ける（番号は機械ごとに 1 から始まり、どちらの 1 か分からないため）。
-# 場所を取らないよう、機械の名前は 1 文字にする: herdr machine rename <ID> --label m
-rows = [["state_icon", { token = "machine", rules = [{ equals = "Local", hide = true }] }, "tab", "agent"], ["terminal_title_stripped"]]
+# 手元か ssh 先かは、番号の印で見分ける（ssh 先は「[m1]」。plugins/tab-numbers/sync.zsh）
+rows = [["state_icon", "tab", "agent"], ["terminal_title_stripped"]]
 
 # 見ていないタブのエージェントが終わった・返事待ちになったら、Ghostty に頼んで macOS の通知を出す（既定は音だけ）
 [ui.toast]

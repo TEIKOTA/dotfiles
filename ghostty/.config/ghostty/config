@@ -103,6 +103,9 @@ keybind = super+shift+[=text:\x11p
 # ⌃Tab / ⌃⇧Tab: 並びどおりに次・前のタブへ（⌘⇧] / ⌘⇧[ と同じ）
 keybind = ctrl+tab=text:\x11n
 keybind = ctrl+shift+tab=text:\x11p
+# ⌘0: 手元と ssh 先を行き来する（既定の「文字の大きさを元に戻す」は使わない）
+keybind = super+0=text:\x110
+keybind = super+digit_0=text:\x110
 keybind = super+1=text:\x111
 keybind = super+digit_1=text:\x111
 keybind = super+2=text:\x112

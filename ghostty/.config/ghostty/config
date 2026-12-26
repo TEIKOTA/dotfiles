@@ -25,7 +25,7 @@ background-image-fit = cover
 background-image-position = top-right
 
 # 行間を 10% 広げる（以前 ~/Library/Application Support/com.mitchellh.ghostty/config.ghostty に書いていた設定を引き継いだ）
-adjust-cell-height = 10%
+adjust-cell-height = 25%
 
 # マウスで選んだ文字を、そのままクリップボードにコピーする
 copy-on-select = true

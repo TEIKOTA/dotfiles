@@ -319,7 +319,7 @@
                                     }
                                 ],
                                 "parameters": {
-                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                    "basic.to_if_alone_timeout_milliseconds": 200
                                 },
                                 "to_if_alone": [
                                     {
@@ -407,7 +407,7 @@
                                     }
                                 ],
                                 "parameters": {
-                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                    "basic.to_if_alone_timeout_milliseconds": 200
                                 },
                                 "to_if_alone": [
                                     {
@@ -430,7 +430,7 @@
                                     }
                                 },
                                 "parameters": {
-                                    "basic.to_if_alone_timeout_milliseconds": 1000
+                                    "basic.to_if_alone_timeout_milliseconds": 200
                                 },
                                 "to": [
                                     {
@@ -459,7 +459,7 @@
                                     "key_code": "caps_lock",
                                     "modifiers": { "optional": ["any"] }
                                 },
-                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 1000 },
+                                "parameters": { "basic.to_if_alone_timeout_milliseconds": 200 },
                                 "to": [{ "key_code": "left_control" }],
                                 "to_if_alone": [{ "key_code": "escape" }],
                                 "type": "basic"

@@ -93,7 +93,8 @@
 ## キーボードとマウス（Karabiner）
 
 - フォルダごとリンクする。`karabiner.json` だけをリンクにすると、変更に気づかない。
-- Caps Lock は、短押しで Escape、組み合わせで Control にする。
+- Caps Lock は、短押し（0.2 秒以内）で Escape、組み合わせで Control にする。既定の 1 秒だと、Control を押してやめただけで Escape になり、Claude Code の作業が止まった。
+- Claude Code の押し間違えやすいキーは切る（`~/.claude/keybindings.json`）: ⌃G（外部エディタ。⌃X ⌃E は残る）、⌃B（実行中のコマンドを裏に回す。カーソル移動と紛らわしい。⌃X ⌃B は残る）、⌃S（書きかけの一時保存）。
 - マウスのボタンも Karabiner で割り当てる。Logi Options+ と併用すると同じマウスを取り合い、スクロールが止まることがあったので、Options+ はやめた。
 - Ghostty の中だけ、マウスの ⌘クリックを ⌃クリックに変える。herdr がマウスを受け取っている間は ⌘クリックでリンクが開かず、⌃クリックが herdr のリンクを開く操作のため。herdr の `mouse_capture` を切ると ⌘クリックは戻るが、タブやペインをマウスで選べなくなる。
 

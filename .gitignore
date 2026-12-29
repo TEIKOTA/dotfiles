@@ -23,6 +23,7 @@ rclone.conf
 !/claude/.claude/CLAUDE.md
 !/claude/.claude/statusline.sh
 !/claude/.claude/RTK.md
+!/claude/.claude/keybindings.json
 !/claude/.claude/hooks/
 !/claude/.claude/skills/
 

@@ -33,7 +33,7 @@ out="$(fire compact)"
 [ "$(printf '%s' "$out" | python3 -c 'import sys; print(len(sys.stdin.buffer.read().decode()))')" -lt 10000 ]; ok "長い台帳でも 10,000 字に収まる" $?
 printf '%s' "$out" | grep -q '最初の行'; ok "長い台帳の冒頭が入る" $?
 printf '%s' "$out" | grep -q '最後の行'; ok "長い台帳の末尾が入る" $?
-printf '%s' "$out" | grep -q 'Read で最後まで読む'; ok "長い台帳は全部読むよう言う" $?
+printf '%s' "$out" | grep -q '別のファイルへ移して短く'; ok "長い台帳は短くするよう言う" $?
 LC_ALL=C PYTHONUTF8=0 fire compact | grep -q '最後の行'; ok "ASCII の locale でも落ちない" $?
 
 rm "$WORK/a b.md"
@@ -85,6 +85,22 @@ out="$(said compact)"
 [ "$(printf '%s' "$out" | python3 -c 'import sys; print(len(sys.stdin.buffer.read().decode()))')" -lt 10000 ]; ok "発言が多くても 10,000 字に収まる" $?
 has '発言59 ' && ! has '発言1 '; ok "新しい発言を優先する" $?
 printf '{"hook_event_name":"PreCompact","trigger":"auto","session_id":"test-ledger"}' | python3 "$HOOK" | grep -q '原文のまま引用'; ok "要約の前に、残す項目を指示する" $?
+
+# --- 分岐した会話: 元の会話の登録を引き継ぐ ---
+P="$WORK/.claude/projects/p"
+mkdir -p "$P"
+printf '次の一手: 乙をする\n' > "$WORK/b.md"
+fork() { printf '{"type":"session-owner"}\n{"type":"user","uuid":"f1","origin":{"kind":"human"},"message":{"content":"分岐の発言"},"forkedFrom":{"sessionId":"%s"}}\n' "$2" > "$P/$1.jsonl"; }
+at() { printf '{"session_id":"%s","source":"compact","transcript_path":"%s"}' "$1" "$P/$1.jsonl" | python3 "$HOOK"; }
+fork child parent; fork grand child; fork loop1 loop2; fork loop2 loop1
+CLAUDE_CODE_SESSION_ID=parent python3 "$HOOK" use "$WORK/b.md" >/dev/null
+at child | grep -q '乙をする'; ok "分岐した会話に、元の台帳を出す" $?
+at grand | grep -q '乙をする'; ok "分岐の分岐でも出す" $?
+HOME="$WORK" CLAUDE_CODE_SESSION_ID=child python3 "$HOOK" show | grep -q '乙をする'; ok "show も分岐元をたどる" $?
+at loop1 | grep -q '分岐の発言'; ok "分岐元が輪になっていても止まり、発言を出す" $?
+CLAUDE_CODE_SESSION_ID=child python3 "$HOOK" off >/dev/null
+at child | grep -q '分岐の発言'; ok "分岐した側で外したら、引き継がない" $?
+at parent | grep -q '乙をする'; ok "分岐した側で外しても、元の登録は残る" $?
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

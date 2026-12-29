@@ -4,6 +4,7 @@
 要約の前（PreCompact）: 要約に必ず残す項目を指示する。
 要約の後（SessionStart の compact）: 登録した台帳を文脈に戻す。登録が無ければ、利用者の直近の発言を会話の記録から原文のまま戻す。
 再開（SessionStart の resume）: 台帳だけを戻す（会話はそのまま残っているため）。
+分岐した会話（/branch など）は番号が変わるので、元の会話の登録を引き継ぐ。
 失敗しても session を止めない（常に exit 0）。
 
 使い方（Claude が Bash から。セッションの番号は CLAUDE_CODE_SESSION_ID）:
@@ -12,10 +13,12 @@
   python3 ~/.claude/hooks/session-ledger.py show                差し込まれる文を見る
 テスト: bash ~/.claude/hooks/tests/session-ledger.test.sh
 """
+import glob
 import json
 import os
 import re
 import sys
+from itertools import islice
 
 # hook の出力は 10,000 字まで。超えると先頭 2,000 字だけになる（code.claude.com/docs/en/hooks）ので、余裕を持って収める
 LIMIT = 9000
@@ -37,12 +40,32 @@ def link(session):
     return os.path.join(STORE, "ledger-" + session) if re.fullmatch(r"[A-Za-z0-9_-]+", session or "") else None
 
 
-def registered(session):
+def forked_from(transcript):
+    """分岐した会話なら、元の会話の番号を返す（分岐の印は、写された発言に付くので記録の始めにある）."""
     try:
-        with open(link(session), encoding="utf-8") as handle:
-            return handle.read().strip() or None
+        with open(transcript, encoding="utf-8", errors="replace") as handle:
+            for line in islice(handle, 50):
+                try:
+                    return json.loads(line)["forkedFrom"]["sessionId"]
+                except (ValueError, KeyError, TypeError):
+                    continue
     except (OSError, TypeError):
-        return None
+        pass
+    return None
+
+
+def registered(session, transcript):
+    """登録した台帳のパス。登録が無ければ分岐元をたどる。空の登録は「外した」印なので、たどらない."""
+    seen = set()
+    while link(session) and session not in seen:
+        seen.add(session)
+        try:
+            with open(link(session), encoding="utf-8") as handle:
+                return handle.read().strip() or None
+        except OSError:
+            session = forked_from(transcript)
+            transcript = os.path.join(os.path.dirname(transcript or ""), "%s.jsonl" % session)
+    return None
 
 
 def render(path):
@@ -59,7 +82,7 @@ def render(path):
     tail = text[-(room - len(head)):]
     tail = tail.split("\n", 1)[1] if "\n" in tail else tail
     skipped = len(text) - len(head) - len(tail)
-    note = "**長いので途中の %d 字を省いた。作業を続ける前に、上のファイルを Read で最後まで読む。**" % skipped
+    note = "**長いので途中の %d 字を省いた。全文は読まず、要る所だけ検索して読む。先に、済んだ分を別のファイルへ移して短くし、いまの作業・次の一手・禁止を冒頭に置く。**" % skipped
     return "%s\n%s\n\n%s\n\n…（省略）…\n\n%s" % (top, note, head, tail)
 
 
@@ -155,11 +178,11 @@ def command(args):
             handle.write(path + "\n")
         emit("登録した: %s" % path)
     elif args == ["off"]:
-        if os.path.exists(target):
-            os.remove(target)
+        os.makedirs(STORE, exist_ok=True)
+        open(target, "w").close()  # 消すと、分岐元の登録をまた引き継いでしまう
         emit("外した")
     elif args == ["show"]:
-        path = registered(session)
+        path = registered(session, next(iter(glob.glob(os.path.expanduser("~/.claude/projects/*/%s.jsonl" % session))), None))
         emit(render(path) if path else "登録なし")
     else:
         sys.exit("使い方: session-ledger.py use <パス> | off | show")
@@ -171,7 +194,7 @@ def hook():
         if payload.get("hook_event_name") == "PreCompact":
             emit(KEEP)
         elif payload.get("source") in ("compact", "resume"):
-            path = registered(payload.get("session_id"))
+            path = registered(payload.get("session_id"), payload.get("transcript_path"))
             text = render(path) if path else recall(payload["transcript_path"]) if payload["source"] == "compact" else ""
             if text:
                 emit(text)

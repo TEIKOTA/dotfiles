@@ -109,6 +109,13 @@ type = "shell"
 command = "$HOME/.config/herdr/open-latest-md.zsh"
 description = "Open latest Markdown in nvim"
 
+# ⌘⇧M（Ghostty が prefix+m を送る）: 効果音を消す・戻す
+[[keys.command]]
+key = "prefix+m"
+type = "shell"
+command = "$HOME/.config/herdr/sound.zsh toggle"
+description = "Mute or unmute sounds"
+
 [ui]
 # 外の端末（Ghostty）のウィンドウ名。既定の「ホスト名: ワークスペース名」（Mac.local: ~）の代わりに、選んでいるタブ名と
 # 中のアプリが出す題名（Claude Code ならいま取り組んでいる作業の名前）を出す。Ghostty のタイトルバーは消しているので、
@@ -131,6 +138,12 @@ rows = [["state_icon", "tab", "agent"], ["terminal_title_stripped"]]
 # 見ていないタブのエージェントが終わった・返事待ちになったら、Ghostty に頼んで macOS の通知を出す（既定は音だけ）
 [ui.toast]
 delivery = "terminal"
+
+# 効果音は自作（グランドピアノのベートーヴェン。scripts/herdr-sounds.py で作る）。返事待ちが「運命」、終わったが「歓喜の歌」。
+# sound-now は sounds か muted（無音）へのリンクで、⌘⇧M が差し替える（sound.zsh）
+[ui.sound]
+done_path = "sound-now/done.mp3"
+request_path = "sound-now/request.mp3"
 
 # ssh 先の機械へは、herdr 専用の接続を作らず普通の ssh でつなぐ（~/.ssh/config.local の ControlMaster に相乗りする）。
 # 接続が 2 本あると lopen の通路（RemoteForward）を取り合い、片方が閉じたときに、ssh 先の open・pbcopy が手元に届かなくなる

@@ -94,6 +94,11 @@ else
       warn "プラグイン $p が未登録: herdr plugin link ~/.config/herdr/plugins/$p"
     fi
   done
+  if [ -e "$HOME/.config/herdr/sound-now/done.mp3" ]; then
+    ok "効果音"
+  else
+    warn "効果音のリンクがない: ~/.config/herdr/sound.zsh init"
+  fi
 fi
 
 echo "== Claude Code の設定"

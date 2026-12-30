@@ -35,6 +35,12 @@
 - **ウィンドウを復元しない**: 復元した複数のウィンドウが同時に herdr を起動し、サーバーが 2 つ立って接続口が消えたことがある。
 - **配色は GitHub（Primer）**: herdr の `terminal` テーマでは選択中の行が読みにくかった。文字と背景は 4.5:1 以上にしている。
 
+### 効果音
+
+- 見ていないタブのエージェントが返事待ちになるとベートーヴェンの「運命」の出だし、終わると「歓喜の歌」の結びが、グランドピアノで鳴る。暗く落ちる曲と明るく終わる曲なので、見なくても区別できる。どちらも 1 秒台（3 秒では長すぎた）。
+- 音は `scripts/herdr-sounds.py` で作る。曲は著作権の切れたもの、ピアノは録音の素材（[Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano)、Alexander Holm、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を加工した。計算で作ったピアノは安っぽかった。
+- ⌘⇧M で消す・戻す。`config.toml` は書き換えず、音のフォルダを指すリンク（`~/.config/herdr/sound-now`）を無音のものに差し替えるので、dotfiles に差分が出ない。macOS の通知は残る。⌘S は保存のつもりで押しそうなので使わない。
+
 ### タブの番号と並び（`plugins/tab-numbers`）
 
 - 名前は「[並び順] プロジェクト名」。名前は zsh がフォルダを移ったときに付け、番号はプラグインが付け直す。ssh 先の機械では `~/.config/herdr/tab-mark.local` に `m` と書いておくと「[m1]」になり、手元の 1 番と見分けられる。

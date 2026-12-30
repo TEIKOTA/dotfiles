@@ -38,6 +38,7 @@ This is my dotfiles.
 | ⌘U | Claude の利用上限を見る |
 | ⌘I | 背景の絵を替える |
 | ⌘G | いまのプロジェクトで最後に更新された Markdown を Neovim で開く |
+| ⌘⇧M | エージェントの効果音を消す・戻す |
 | Ctrl+Q | herdr のプレフィックス |
 
 ## 背景の絵
@@ -166,3 +167,5 @@ cp -Rp ~/.dotfiles-backup/<日時>/<パス> ~/<パス>   # 退避した元のフ
 ## ライセンス
 
 [MIT](LICENSE)
+
+herdr の効果音（`herdr/.config/herdr/sounds/`）は、[Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano)（Alexander Holm、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）の録音を加工したもの。

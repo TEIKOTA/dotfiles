@@ -50,6 +50,7 @@ step "設定ファイルのリンク（ぶつかる既存ファイルは ~/.dotf
 "$DOTFILES/scripts/link.sh"
 # herdr のタブ番号を付け直すプラグインを登録する（登録先は ~/.config/herdr/plugins.json）
 if command -v herdr >/dev/null 2>&1; then
+  "$HOME/.config/herdr/sound.zsh" init && echo "herdr: 効果音のリンク"
   herdr plugin link "$HOME/.config/herdr/plugins/tab-numbers" >/dev/null && echo "herdr: プラグイン tab-numbers を登録"
   # ⌘U で Claude の利用上限を出すプラグイン
   herdr plugin link "$HOME/.config/herdr/plugins/usage" >/dev/null && echo "herdr: プラグイン usage を登録"

@@ -6,7 +6,14 @@
       "context": "Chat",
       "bindings": {
         "ctrl+g": null,
-        "ctrl+s": null
+        "ctrl+x ctrl+e": null,
+        "ctrl+s": null,
+        "shift+tab": null,
+        "shift+up": null,
+        "shift+down": null,
+        "meta+o": null,
+        "meta+t": null,
+        "meta+w": null
       }
     },
     {

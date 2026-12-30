@@ -37,6 +37,7 @@ This is my dotfiles.
 | ⌘B | サイドバーを開け閉めする |
 | ⌘U | Claude の利用上限を見る |
 | ⌘I | 背景の絵を替える |
+| ⌘G | いまのプロジェクトで最後に更新された Markdown を Neovim で開く |
 | Ctrl+Q | herdr のプレフィックス |
 
 ## 背景の絵

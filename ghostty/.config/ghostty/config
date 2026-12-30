@@ -90,6 +90,8 @@ keybind = super+b=text:\x11b
 keybind = super+u=text:\x11u
 # ⌘I: 背景の絵を別のものに替える（herdr から term-bg next を動かす）
 keybind = super+i=text:\x11i
+# ⌘G: いまのプロジェクトで最後に更新された Markdown を nvim で開く（既定の「次の検索結果」は使わない）
+keybind = super+g=text:\x11M
 # ⌘J: いちばん手が要るエージェント（返事待ち・終わったもの）へ飛ぶ。⌘K / ⌘⇧K: 一覧の次 / 前のエージェントへ。手元と ssh 先をまたぐ
 keybind = super+j=text:\x11\x1b1
 keybind = super+k=text:\x11.

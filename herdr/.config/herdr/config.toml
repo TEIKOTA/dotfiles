@@ -102,6 +102,13 @@ type = "shell"
 command = "$HOME/.local/bin/term-bg next"
 description = "Next background picture"
 
+# ⌘G（Ghostty が prefix+shift+m を送る）: いまのプロジェクトで最後に更新された Markdown を nvim で開く
+[[keys.command]]
+key = "prefix+shift+m"
+type = "shell"
+command = "$HOME/.config/herdr/open-latest-md.zsh"
+description = "Open latest Markdown in nvim"
+
 [ui]
 # 外の端末（Ghostty）のウィンドウ名。既定の「ホスト名: ワークスペース名」（Mac.local: ~）の代わりに、選んでいるタブ名と
 # 中のアプリが出す題名（Claude Code ならいま取り組んでいる作業の名前）を出す。Ghostty のタイトルバーは消しているので、

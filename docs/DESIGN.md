@@ -94,7 +94,8 @@
 
 - フォルダごとリンクする。`karabiner.json` だけをリンクにすると、変更に気づかない。
 - Caps Lock は、短押し（0.2 秒以内）で Escape、組み合わせで Control にする。既定の 1 秒だと、Control を押してやめただけで Escape になり、Claude Code の作業が止まった。
-- Claude Code の押し間違えやすいキーは切る（`~/.claude/keybindings.json`）: ⌃G（外部エディタ。⌃X ⌃E は残る）、⌃B（実行中のコマンドを裏に回す。カーソル移動と紛らわしい。⌃X ⌃B は残る）、⌃S（書きかけの一時保存）。
+- Claude Code の、押し間違えやすいキーと使っていないキーは切る（`~/.claude/keybindings.json`）: ⌃G と ⌃X ⌃E（外部エディタ）、⌃B（実行中のコマンドを裏に回す。カーソル移動と紛らわしい。⌃X ⌃B は残る）、⌃S（書きかけの一時保存）、⇧Tab（権限モード）、⇧↑ / ⇧↓（考える深さ）、⌥O（高速モード）、⌥T（深く考える機能）、⌥W。要るときは `/plan`・`/effort`・`/fast` などで足りる。
+- ⌘G は、いまのプロジェクトで最後に更新された Markdown を nvim で開く（`~/.config/herdr/open-latest-md.zsh`）。Claude が書いたメモをすぐ読むため。押し間違えやすい ⌃G ではなく、herdr のほかの操作と同じ ⌘ にそろえた。ssh 先の画面では ssh 先のファイルを開く。
 - マウスのボタンも Karabiner で割り当てる。Logi Options+ と併用すると同じマウスを取り合い、スクロールが止まることがあったので、Options+ はやめた。
 - Ghostty の中だけ、マウスの ⌘クリックを ⌃クリックに変える。herdr がマウスを受け取っている間は ⌘クリックでリンクが開かず、⌃クリックが herdr のリンクを開く操作のため。herdr の `mouse_capture` を切ると ⌘クリックは戻るが、タブやペインをマウスで選べなくなる。
 

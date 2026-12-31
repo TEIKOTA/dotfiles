@@ -31,9 +31,9 @@ open(sys.argv[1], "w", encoding="utf-8").write("最初の行\n" + "あいうえ�
 P
 out="$(fire compact)"
 [ "$(printf '%s' "$out" | python3 -c 'import sys; print(len(sys.stdin.buffer.read().decode()))')" -lt 10000 ]; ok "長い台帳でも 10,000 字に収まる" $?
-printf '%s' "$out" | grep -q '最初の行'; ok "長い台帳の冒頭が入る" $?
-printf '%s' "$out" | grep -q '最後の行'; ok "長い台帳の末尾が入る" $?
-printf '%s' "$out" | grep -q '別のファイルへ移して短く'; ok "長い台帳は短くするよう言う" $?
+grep -q '最初の行' <<<"$out"; ok "長い台帳の冒頭が入る" $?
+grep -q '最後の行' <<<"$out"; ok "長い台帳の末尾が入る" $?
+grep -q '別のファイルへ移して短く' <<<"$out"; ok "長い台帳は短くするよう言う" $?
 LC_ALL=C PYTHONUTF8=0 fire compact | grep -q '最後の行'; ok "ASCII の locale でも落ちない" $?
 
 rm "$WORK/a b.md"
@@ -65,7 +65,7 @@ add("user", "子の中の発言", "human", isSidechain=True)
 open(sys.argv[1], "w", encoding="utf-8").write("\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n壊れた行{\n")
 P
 said() { printf '{"session_id":"test-ledger","source":"%s","transcript_path":"%s"}' "$1" "${2:-$T}" | python3 "$HOOK"; }
-has() { printf '%s' "$out" | grep -q "$1"; }
+has() { grep -q "$1" <<<"$out"; }
 out="$(said compact)"
 has 'main には push しないで'; ok "発言を原文のまま戻す（要約の境目より前も）" $?
 has 'PR #7 を merge してよいですか'; ok "短い返事に、直前の問いを添える" $?
@@ -74,7 +74,7 @@ has '要約の後の発言'; ok "要約の境目より後の発言も入る" $?
 ! has '捨てた枝'; ok "巻き戻して捨てた枝の発言は入れない" $?
 ! has '子の中'; ok "子のエージェントの中の発言は入れない" $?
 has '貼り付け: .*省略.*これを見て'; ok "長い貼り付けは縮め、本人の文は残す" $?
-printf '%s' "$out" | grep -qF "$T"; ok "会話の記録の場所を添える" $?
+grep -qF "$T" <<<"$out"; ok "会話の記録の場所を添える" $?
 [ -z "$(said resume)" ]; ok "再開では発言を入れない" $?
 [ -z "$(said compact "$WORK/none.jsonl")" ]; ok "会話の記録が無くても止めない" $?
 python3 - "$T" <<'P'

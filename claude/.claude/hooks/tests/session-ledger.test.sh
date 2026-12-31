@@ -86,6 +86,25 @@ out="$(said compact)"
 has '発言59 ' && ! has '発言1 '; ok "新しい発言を優先する" $?
 printf '{"hook_event_name":"PreCompact","trigger":"auto","session_id":"test-ledger"}' | python3 "$HOOK" | grep -q '原文のまま引用'; ok "要約の前に、残す項目を指示する" $?
 
+# --- 長い台帳: 冒頭にも末尾にも無い「いま・次の一手・禁止」を拾う ---
+long() { python3 - "$WORK/long.md" "$1" <<'P'
+import sys
+fill = "".join("- 済んだこと %d\n" % i for i in range(1500))
+body = {
+    "middle": fill + "## 禁止\n- 甲を消さない\n## 記録\n" + fill + "- **次の一手**: 乙をする\n" + fill,
+    "split": "## 禁止\n" + "".join("- 禁止の項目 %d\n" % i for i in range(400)) + "## 記録\n" + fill,
+    "huge": fill + "## いま\n" + "あ" * 9000 + "\n## 記録\n" + fill,
+    "oneline": "い" * 30000,
+}[sys.argv[2]]
+open(sys.argv[1], "w", encoding="utf-8").write(body + "最後の行\n")
+P
+python3 "$HOOK" use "$WORK/long.md" >/dev/null; out="$(fire compact)"; }
+short() { [ "$(printf '%s' "$out" | python3 -c 'import sys; print(len(sys.stdin.buffer.read().decode()))')" -lt 10000 ]; }
+long middle; has '甲を消さない' && has '乙をする' && has '最後の行' && short; ok "真ん中の禁止と次の一手を拾う" $?
+long split; has '禁止の項目 399' && has '禁止の項目 1$' && short; ok "途中で切れた節の続きを拾う" $?
+long huge; has '## いま' && has '最後の行' && short; ok "節が長すぎても 10,000 字に収まる" $?
+long oneline; [ -n "$out" ] && short; ok "改行の無い台帳でも止まらない" $?
+
 # --- 分岐した会話: 元の会話の登録を引き継ぐ ---
 P="$WORK/.claude/projects/p"
 mkdir -p "$P"

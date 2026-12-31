@@ -23,6 +23,8 @@ from itertools import islice
 # hook の出力は 10,000 字まで。超えると先頭 2,000 字だけになる（code.claude.com/docs/en/hooks）ので、余裕を持って収める
 LIMIT = 9000
 HEAD = 4000
+MUST = 2500  # 省く所から拾う「いま・次の一手・禁止」の合計の字数
+MUST_WORDS = r"(いま|今の|現在地|次の一手|禁止|してはいけない|やらないこと)"
 SAID_TOTAL = 6000  # 戻す発言の合計の字数（新しいものから入れる）
 SAID_EACH = 600  # 1 つの発言の上限
 KEEP = """要約には、次を必ず残す。
@@ -68,6 +70,18 @@ def registered(session, transcript):
     return None
 
 
+def must(text, start, end):
+    """省く所（start〜end）から、いま・次の一手・禁止の節（見出しから次の見出しまで）と、その語で始まる行を拾う."""
+    titles = re.findall(r"(?m)^#.*", text[:start])
+    out, inside = [], bool(titles and re.search(MUST_WORDS, titles[-1]))  # 冒頭の節が途中で切れたら、続きから拾う
+    for line in text[start:end].split("\n"):
+        if line.startswith("#"):
+            inside = bool(re.search(MUST_WORDS, line))
+        if inside or re.match(r"[\s\-*+>・]*" + MUST_WORDS, line):
+            out.append(line)
+    return clip("\n".join(out).strip(), MUST)
+
+
 def render(path):
     try:
         with open(path, encoding="utf-8", errors="replace") as handle:
@@ -79,11 +93,18 @@ def render(path):
     if len(text) <= room:
         return "%s\n\n%s" % (top, text)
     head = text[:HEAD].rsplit("\n", 1)[0]
-    tail = text[-(room - len(head)):]
-    tail = tail.split("\n", 1)[1] if "\n" in tail else tail
-    skipped = len(text) - len(head) - len(tail)
+    base, spare = len(text) - (room - len(head)), 0
+    while True:  # 拾った分だけ末尾を短くして拾い直す（spare は増えるだけで、上限は MUST + 100 ほど）
+        end = text.find("\n", base + spare) + 1 or base + spare  # 行の途中で切らない
+        kept = must(text, len(head), end)
+        if not kept or len(kept) + 100 <= spare:
+            break
+        spare = len(kept) + 100
+    tail = text[end:]
+    skipped = len(text) - len(head) - len(tail) - len(kept)
     note = "**長いので途中の %d 字を省いた。全文は読まず、要る所だけ検索して読む。先に、済んだ分を別のファイルへ移して短くし、いまの作業・次の一手・禁止を冒頭に置く。**" % skipped
-    return "%s\n%s\n\n%s\n\n…（省略）…\n\n%s" % (top, note, head, tail)
+    middle = "…（省略）…\n\n（省いた所にあった、いま・次の一手・禁止）\n%s\n\n…（省略）…" % kept if kept else "…（省略）…"
+    return "%s\n%s\n\n%s\n\n%s\n\n%s" % (top, note, head, middle, tail)
 
 
 def clip(text, limit):

@@ -514,26 +514,27 @@
                         ]
                     },
                     {
-                        "description": "マウス（Logi M650）の進むボタン → Brave で ChatGPT の一時チャットを開く（Brave が起動していなければ起動、していれば今のウィンドウに新しいタブ）",
+                        "description": "マウス（Logi M650）の進むボタン → Brave で ChatGPT の一時チャットを開く（Brave が起動していなければ起動、していれば今のウィンドウに新しいタブ）。最後に押してから 1 秒は受け付けない（連打で何個も開かない）",
                         "manipulators": [
                             {
+                                "type": "basic",
+                                "from": {"pointing_button": "button5", "modifiers": {"optional": ["any"]}},
+                                "to": [{"set_variable": {"name": "chatgpt_button_blocked_until", "expression": "system.now.milliseconds + 1000"}}],
                                 "conditions": [
-                                    {
-                                        "identifiers": [
-                                            {
-                                                "product_id": 45098,
-                                                "vendor_id": 1133
-                                            }
-                                        ],
-                                        "type": "device_if"
-                                    }
+                                    {"type": "device_if", "identifiers": [{"product_id": 45098, "vendor_id": 1133}]},
+                                    {"type": "expression_if", "expression": "chatgpt_button_blocked_until > system.now.milliseconds"}
+                                ]
+                            },
+                            {
+                                "type": "basic",
+                                "from": {"pointing_button": "button5", "modifiers": {"optional": ["any"]}},
+                                "to": [
+                                    {"set_variable": {"name": "chatgpt_button_blocked_until", "expression": "system.now.milliseconds + 1000"}},
+                                    {"shell_command": "open -a 'Brave Browser' 'https://chatgpt.com/?temporary-chat=true'"}
                                 ],
-                                "from": {
-                                    "modifiers": { "optional": ["any"] },
-                                    "pointing_button": "button5"
-                                },
-                                "to": [{ "shell_command": "open -a 'Brave Browser' 'https://chatgpt.com/?temporary-chat=true'" }],
-                                "type": "basic"
+                                "conditions": [
+                                    {"type": "device_if", "identifiers": [{"product_id": 45098, "vendor_id": 1133}]}
+                                ]
                             }
                         ]
                     },
